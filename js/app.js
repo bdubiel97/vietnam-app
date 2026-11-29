@@ -1,0 +1,615 @@
+(function () {
+  "use strict";
+  const T = window.TRIP;
+  const S = window.Store;
+  const view = document.getElementById("view");
+
+  /* ---------- helpers ---------- */
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const todayStr = () => ymd(new Date());
+  function parseYmd(s) { const [y, m, d] = s.slice(0, 10).split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); }
+  function fmtDate(s, withDow = true) {
+    const d = parseYmd(s);
+    return (withDow ? DOW[d.getUTCDay()] + " " : "") + d.getUTCDate() + " " + MON[d.getUTCMonth()];
+  }
+  const fmtTime = s => s.slice(11, 16);
+  const daysBetween = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 86400000);
+  const placeById = id => T.places.find(p => p.id === id);
+  const bookingById = id => T.bookings.find(b => b.id === id);
+  function legById(id) {
+    for (const b of T.bookings) for (const l of (b.legs || [])) if (l.id === id) return { leg: l, booking: b };
+    return null;
+  }
+  const mapsQ = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+  const mapsLL = (lat, lon) => mapsQ(lat + "," + lon);
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+  function toast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  function copy(text) {
+    const done = () => toast("Copied: " + text);
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, () => fallback());
+    } else fallback();
+    function fallback() {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { toast("Copy failed"); }
+      ta.remove();
+    }
+  }
+
+  const ICON = {
+    pin: '<svg viewBox="0 0 24 24" class="ic"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" class="ic"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>',
+    up: '<svg viewBox="0 0 24 24" class="ic"><path d="M6 15l6-6 6 6"/></svg>',
+    down: '<svg viewBox="0 0 24 24" class="ic"><path d="M6 9l6 6 6-6"/></svg>',
+    x: '<svg viewBox="0 0 24 24" class="ic"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    plane: '<svg viewBox="0 0 24 24" class="ic"><path d="M10 14l-7-3 1-2 8 1 4-6h2l-2 7 5 1 1 2-6 1-3 5h-2l1-6z"/></svg>',
+    bus: '<svg viewBox="0 0 24 24" class="ic"><rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M7 21v-3M17 21v-3"/><circle cx="8" cy="14.5" r="1"/><circle cx="16" cy="14.5" r="1"/></svg>',
+    bed: '<svg viewBox="0 0 24 24" class="ic"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" class="ic"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" class="ic"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>'
+  };
+
+  function codeChip(label, value) {
+    return `<button class="code" data-copy="${esc(value)}" type="button"><span class="code-label">${esc(label)}</span><span class="code-value">${esc(value)}</span>${ICON.copy}</button>`;
+  }
+
+  /* ---------- trip timing ---------- */
+  function tripState() {
+    const today = todayStr();
+    const total = T.days.length;
+    if (today < T.start) return { phase: "before", today, total, index: 0, daysLeft: daysBetween(today, T.start) };
+    if (today > T.end) return { phase: "after", today, total, index: total - 1 };
+    const idx = T.days.findIndex(d => d.date === today);
+    return { phase: "during", today, total, index: idx < 0 ? 0 : idx };
+  }
+  const dayEdit = d => S.get("dayEdits." + d.date, {});
+  const dayTitle = d => dayEdit(d).title || d.title;
+
+  /* ---------- weather (Open-Meteo, free, no key) ---------- */
+  const WMO = { 0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Fog",
+    51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain",
+    66: "Freezing rain", 67: "Freezing rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains",
+    80: "Light showers", 81: "Showers", 82: "Heavy showers", 85: "Snow showers", 86: "Snow showers",
+    95: "Thunderstorm", 96: "Thunderstorm, hail", 99: "Thunderstorm, hail" };
+  const wCache = {};
+  function fetchWeather(lat, lon) {
+    const k = lat.toFixed(2) + "," + lon.toFixed(2);
+    if (wCache[k] && Date.now() - wCache[k].t < 15 * 60000) return Promise.resolve(wCache[k].data);
+    if (!navigator.onLine) return Promise.reject(new Error("offline"));
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
+      "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m" +
+      "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=3";
+    return fetch(url).then(r => { if (!r.ok) throw new Error("weather"); return r.json(); })
+      .then(data => { wCache[k] = { t: Date.now(), data }; return data; });
+  }
+  function weatherHtml(label, w) {
+    const c = w.current, d = w.daily;
+    const days = d.time.map((t, i) => `<div class="wday"><span>${i === 0 ? "Today" : DOW[parseYmd(t).getUTCDay()]}</span>
+      <span>${Math.round(d.temperature_2m_min[i])}-${Math.round(d.temperature_2m_max[i])}&deg;</span>
+      <span class="muted">${d.precipitation_probability_max[i] == null ? "" : d.precipitation_probability_max[i] + "% rain"}</span></div>`).join("");
+    return `<div class="weather">
+      <div class="wmain"><div class="wtemp">${Math.round(c.temperature_2m)}&deg;C</div>
+        <div><div class="wlabel">${esc(label)}</div><div class="muted">${esc(WMO[c.weather_code] || "")}, feels ${Math.round(c.apparent_temperature)}&deg;, humidity ${c.relative_humidity_2m}%, wind ${Math.round(c.wind_speed_10m)} km/h</div></div></div>
+      <div class="wdays">${days}</div></div>`;
+  }
+  function fillWeather(el, label, lat, lon) {
+    fetchWeather(lat, lon).then(w => { el.innerHTML = weatherHtml(label, w); el.hidden = false; })
+      .catch(() => { el.innerHTML = ""; el.hidden = true; });
+  }
+  function nearestPlace(lat, lon) {
+    let best = null, bestD = Infinity;
+    T.places.forEach(p => {
+      const dx = (p.lat - lat) * 111, dy = (p.lon - lon) * 111 * Math.cos(lat * Math.PI / 180);
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < bestD) { bestD = dist; best = p; }
+    });
+    return bestD < 60 ? best : null;
+  }
+
+  /* ---------- documents widget ---------- */
+  function docsBlock(owner, label) {
+    return `<div class="docs" data-owner="${esc(owner)}">
+      <div class="section-title">${esc(label || "Documents on this device")}</div>
+      <ul class="doc-list"><li class="muted">Loading...</li></ul>
+      <label class="btn btn-ghost small">${ICON.doc} Add document
+        <input type="file" accept="application/pdf,image/*" hidden data-doc-add="${esc(owner)}"></label>
+    </div>`;
+  }
+  function loadDocs(root) {
+    root.querySelectorAll(".docs").forEach(box => {
+      const owner = box.dataset.owner;
+      S.docs.list(owner).then(list => {
+        const ul = box.querySelector(".doc-list");
+        ul.innerHTML = list.length ? list.map(d => `<li><button class="link" data-doc-open="${esc(d.id)}">${ICON.doc} ${esc(d.name)}</button>
+          <button class="icon-btn" title="Remove" data-doc-del="${esc(d.id)}">${ICON.x}</button></li>`).join("")
+          : '<li class="muted">No documents yet.</li>';
+      });
+    });
+  }
+
+  /* ---------- leg / stay rendering ---------- */
+  function legHtml(legId) {
+    const found = legById(legId);
+    if (!found) return "";
+    const { leg, booking } = found;
+    const icon = booking.type === "bus" ? ICON.bus : ICON.plane;
+    const arrDate = leg.arr.slice(0, 10) !== leg.dep.slice(0, 10) ? `<span class="muted"> (${fmtDate(leg.arr)})</span>` : "";
+    return `<div class="leg">
+      <div class="leg-head">${icon}<strong>${esc(booking.carrier)}</strong>${leg.number ? `<span class="pill">${esc(leg.number)}</span>` : ""}</div>
+      <div class="leg-route">
+        <div class="stop"><div class="time">${fmtTime(leg.dep)}</div>
+          <a class="place-link" href="${mapsQ(leg.from.maps)}" target="_blank" rel="noopener">${ICON.pin}${esc(leg.from.name)}</a></div>
+        <div class="stop"><div class="time">${fmtTime(leg.arr)}${arrDate}</div>
+          <a class="place-link" href="${mapsQ(leg.to.maps)}" target="_blank" rel="noopener">${ICON.pin}${esc(leg.to.name)}</a></div>
+      </div>
+      <div class="codes">${(booking.codes || []).map(c => codeChip(c.label, c.value)).join("")}</div>
+      ${leg.remarks && leg.remarks.length ? `<ul class="remarks">${leg.remarks.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+    </div>`;
+  }
+  function isPaid(b) { return S.get("paid." + b.id, b.paid); }
+  function stayHtml(b, full) {
+    return `<div class="stay">
+      <div class="leg-head">${ICON.bed}<strong>${esc(b.name)}</strong></div>
+      <div class="kv"><span>Check-in</span><span>${fmtDate(b.checkIn)}, ${esc(b.checkInTime)}</span></div>
+      <div class="kv"><span>Check-out</span><span>${fmtDate(b.checkOut)}, ${esc(b.checkOutTime)}</span></div>
+      <div class="kv"><span>Paid</span><span><label class="check"><input type="checkbox" data-paid="${esc(b.id)}" ${isPaid(b) ? "checked" : ""}> ${isPaid(b) ? "Yes" : "No, pay at property"}</label></span></div>
+      <a class="place-link" href="${mapsLL(b.lat, b.lon)}" target="_blank" rel="noopener">${ICON.pin}${esc(b.address)}</a>
+      <a class="place-link" href="tel:${esc(b.phone.replace(/\s/g, ""))}">${ICON.phone}${esc(b.phone)}</a>
+      <div class="codes">${b.codes.map(c => codeChip(c.label, c.value)).join("")}</div>
+      ${full && b.info ? `<ul class="remarks">${b.info.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+    </div>`;
+  }
+
+  /* ---------- day card ---------- */
+  function dayBody(d, i) {
+    const ed = dayEdit(d);
+    const stay = d.stay ? bookingById(d.stay) : null;
+    const place = d.place ? placeById(d.place) : null;
+    return `
+      <div class="kv"><span>Date</span><span>${fmtDate(d.date)} ${parseYmd(d.date).getUTCFullYear()}</span></div>
+      <div class="kv"><span>Sleep</span><span>${esc(d.sleep)}</span></div>
+      ${place ? `<div class="kv"><span>Place</span><span><a href="#places/${place.id}">${esc(place.short)}</a></span></div>` : ""}
+      ${ed.plan ? `<p class="plan">${esc(ed.plan)}</p>` : ""}
+      ${(d.info || []).map(x => `<div class="note-info">${esc(x)}</div>`).join("")}
+      ${(d.todo || []).map(x => `<div class="note-todo">To do: ${esc(x)}</div>`).join("")}
+      ${(d.legs || []).map(legHtml).join("")}
+      ${stay ? stayHtml(stay, false) : ""}
+      <div class="section-title">My notes</div>
+      <textarea class="notes" data-note="day.${d.date}" rows="3" placeholder="Notes for this day">${esc(S.get("notes.day." + d.date, ""))}</textarea>
+      ${docsBlock("day:" + d.date)}
+      <details class="edit">
+        <summary>Edit this day</summary>
+        <label>Title<input type="text" data-edit-title="${d.date}" value="${esc(ed.title || "")}" placeholder="${esc(d.title)}"></label>
+        <label>Plan<textarea data-edit-plan="${d.date}" rows="2" placeholder="What's planned">${esc(ed.plan || "")}</textarea></label>
+        <div class="row"><button class="btn small" data-edit-save="${d.date}">Save</button>
+          <button class="btn btn-ghost small" data-edit-reset="${d.date}">Reset to original</button></div>
+      </details>`;
+  }
+
+  /* ---------- pages ---------- */
+  const pages = {};
+
+  pages.home = function () {
+    const st = tripState();
+    const d = T.days[st.index];
+    const label = st.phase === "before" ? `Starts in ${st.daysLeft} day${st.daysLeft === 1 ? "" : "s"}` :
+      st.phase === "after" ? "Trip finished" : "Today";
+    view.innerHTML = `
+      <section id="home-weather" class="card weather-card" hidden></section>
+      <section class="card">
+        <h2>VND to EUR</h2>
+        <div class="converter">
+          <input id="vnd" type="text" inputmode="numeric" placeholder="Amount in VND" autocomplete="off">
+          <div class="eur" id="eur">&euro; 0.00</div>
+        </div>
+        <div class="examples">${T.rateExamples.map(v => `<div><span>${v.toLocaleString("en-US")} VND</span><strong>&euro; ${(v / T.rate.vndPerEur).toFixed(2)}</strong></div>`).join("")}</div>
+        <div class="muted small-text">Rate: 1 EUR = ${T.rate.vndPerEur.toLocaleString("en-US")} VND (${esc(T.rate.source)}, ${fmtDate(T.rate.date, false)} ${T.rate.date.slice(0, 4)})</div>
+      </section>
+      <section class="card day-card ${st.phase === "during" ? "current" : ""}">
+        <div class="eyebrow">${label}</div>
+        <h2>Day ${st.index + 1} - ${esc(dayTitle(d))}</h2>
+        ${dayBody(d, st.index)}
+      </section>`;
+
+    const input = document.getElementById("vnd"), out = document.getElementById("eur");
+    input.addEventListener("input", () => {
+      const raw = input.value.replace(/[^\d]/g, "");
+      const n = Number(raw || 0);
+      input.value = raw ? n.toLocaleString("en-US") : "";
+      out.innerHTML = "&euro; " + (n / T.rate.vndPerEur).toFixed(2);
+    });
+
+    const wEl = document.getElementById("home-weather");
+    if (st.phase === "before") {
+      const p = placeById(T.homePlace);
+      fillWeather(wEl, p.short, p.lat, p.lon);
+    } else {
+      const fallback = () => { const p = placeById(d.place || T.homePlace); fillWeather(wEl, p.short, p.lat, p.lon); };
+      if (navigator.geolocation && navigator.onLine) {
+        navigator.geolocation.getCurrentPosition(pos => {
+          const { latitude: la, longitude: lo } = pos.coords;
+          const near = nearestPlace(la, lo);
+          fillWeather(wEl, near ? "Your location (" + near.short + ")" : "Your location", la, lo);
+        }, fallback, { timeout: 8000, maximumAge: 15 * 60000 });
+      } else fallback();
+    }
+    loadDocs(view);
+  };
+
+  pages.itinerary = function () {
+    const st = tripState();
+    const highlight = st.phase === "after" ? -1 : st.index;
+    const done = st.phase === "before" ? 0 : st.phase === "after" ? st.total : st.index + 1;
+    const pct = Math.round(done / st.total * 100);
+    const label = st.phase === "before" ? `Starts in ${st.daysLeft} day${st.daysLeft === 1 ? "" : "s"}` :
+      st.phase === "after" ? "Trip finished" : `Day ${st.index + 1} of ${st.total}`;
+    view.innerHTML = `
+      <section class="card progress-card">
+        <div class="progress-top"><strong>${label}</strong><span class="muted">${fmtDate(T.start, false)} - ${fmtDate(T.end, false)}</span></div>
+        <div class="progress"><div style="width:${pct}%"></div></div>
+      </section>
+      <ol class="timeline">
+        ${T.days.map((d, i) => {
+          const isDone = S.get("dayDone." + d.date, false);
+          const cls = [i === highlight ? "current" : "", isDone ? "done" : "", i < highlight ? "past" : ""].join(" ");
+          return `<li class="tl-item ${cls}" id="day-${d.date}">
+            <input type="checkbox" class="done-box" data-day-done="${d.date}" ${isDone ? "checked" : ""} aria-label="Mark day as done">
+            <details ${i === highlight ? "open" : ""}>
+              <summary>
+                <span class="tl-text"><span class="tl-title">Day ${i + 1} - ${esc(dayTitle(d))}</span><span class="tl-date">${fmtDate(d.date)}</span></span>
+              </summary>
+              <div class="tl-body">${dayBody(d, i)}</div>
+            </details></li>`;
+        }).join("")}
+      </ol>`;
+    loadDocs(view);
+    if (highlight >= 0) {
+      const el = document.getElementById("day-" + T.days[highlight].date);
+      if (el && highlight > 2) setTimeout(() => el.scrollIntoView({ block: "start" }), 50);
+    }
+  };
+
+  /* ----- places: spots ----- */
+  function allSpots(placeId) {
+    const moved = S.get("spots.moved", {});
+    const fromData = [];
+    [...T.places.flatMap(p => (p.spots || []).map(s => ({ ...s, home: p.id }))),
+     ...(T.unassignedSpots || []).map(s => ({ ...s, home: "unassigned" }))].forEach(s => {
+      const where = moved[s.id] || s.home;
+      if (where === placeId) fromData.push({ ...s, custom: false });
+    });
+    const custom = S.get("spots.custom", []).filter(s => s.placeId === placeId).map(s => ({ ...s, custom: true }));
+    let list = [...fromData, ...custom];
+    const order = S.get("spots.order." + placeId, []);
+    list.sort((a, b) => {
+      const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
+      return (ia < 0 ? 1e6 : ia) - (ib < 0 ? 1e6 : ib);
+    });
+    const vis = s => S.get("spots.state." + s.id + ".visited", false);
+    return [...list.filter(s => !vis(s)), ...list.filter(vis)];
+  }
+  function spotHtml(s, placeId) {
+    const place = placeById(placeId);
+    const href = s.url || mapsQ(s.name + (place ? ", " + place.maps : ""));
+    const visited = S.get("spots.state." + s.id + ".visited", false);
+    const comment = S.get("spots.state." + s.id + ".comment", "");
+    const moveOpts = [...T.places.map(p => [p.id, p.short]), ["unassigned", "Unassigned"]]
+      .map(([id, n]) => `<option value="${id}" ${id === placeId ? "selected" : ""}>${esc(n)}</option>`).join("");
+    return `<li class="spot ${visited ? "visited" : ""}" data-spot="${esc(s.id)}" data-place="${esc(placeId)}">
+      <input type="checkbox" data-visit="${esc(s.id)}" ${visited ? "checked" : ""} aria-label="Visited">
+      <div class="spot-main">
+        <a href="${esc(href)}" target="_blank" rel="noopener" class="spot-name">${esc(s.name)}</a>
+        ${s.desc ? `<div class="spot-desc">${esc(s.desc)}</div>` : ""}
+        <input type="text" class="spot-comment" data-comment="${esc(s.id)}" value="${esc(comment)}" placeholder="My comment">
+        <div class="spot-tools">
+          <button class="icon-btn" data-move="up" title="Move up">${ICON.up}</button>
+          <button class="icon-btn" data-move="down" title="Move down">${ICON.down}</button>
+          <select data-reassign="${esc(s.id)}" data-custom="${s.custom ? 1 : 0}" aria-label="Move to place">${moveOpts}</select>
+          ${s.custom ? `<button class="icon-btn" data-spot-del="${esc(s.id)}" title="Remove">${ICON.x}</button>` : ""}
+        </div>
+      </div></li>`;
+  }
+  function spotsSection(placeId) {
+    const list = allSpots(placeId);
+    return `<div class="section-title">Spots <span class="muted small-text">(swipe left to send to the bottom)</span></div>
+      <ul class="spots" data-spots="${placeId}">${list.length ? list.map(s => spotHtml(s, placeId)).join("") : '<li class="muted">No spots yet.</li>'}</ul>
+      <form class="add-spot" data-add-spot="${placeId}">
+        <input type="text" name="name" placeholder="Name">
+        <input type="url" name="url" placeholder="Google Maps link (optional)">
+        <button class="btn small" type="submit">Add spot</button>
+      </form>`;
+  }
+  function nameFromMapsUrl(u) {
+    const m = /\/place\/([^/@?]+)/.exec(u);
+    return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : "";
+  }
+
+  /* ----- places: links ----- */
+  const getLinks = p => S.get("links." + p.id, p.links || []);
+  function linksSection(p, editing) {
+    const links = getLinks(p);
+    if (!editing) {
+      return `<div class="section-title">Useful links <button class="link small-text" data-links-edit="${p.id}">Edit</button></div>
+        <ul class="links">${links.length ? links.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title || l.url)}</a></li>`).join("") : '<li class="muted">No links yet.</li>'}</ul>`;
+    }
+    return `<div class="section-title">Useful links (editing)</div>
+      <div class="links-edit" data-links-form="${p.id}">
+        ${links.map(l => `<div class="link-row"><input type="text" data-f="title" value="${esc(l.title)}" placeholder="Title"><input type="url" data-f="url" value="${esc(l.url)}" placeholder="https://..."><button class="icon-btn" data-link-del>${ICON.x}</button></div>`).join("")}
+        <div class="row"><button class="btn btn-ghost small" data-link-add="${p.id}">Add link</button>
+          <button class="btn small" data-links-save="${p.id}">Save</button>
+          <button class="btn btn-ghost small" data-links-reset="${p.id}">Reset</button></div>
+      </div>`;
+  }
+
+  function placeCard(p, open) {
+    const stays = T.bookings.filter(b => b.type === "stay" && b.placeId === p.id);
+    const activities = T.bookings.filter(b => b.type === "activity" && b.placeId === p.id);
+    const transport = T.bookings.filter(b => (b.type === "flight" || b.type === "bus") && b.placeId === p.id);
+    return `<details class="card place" id="place-${p.id}" data-place-card="${p.id}" ${open ? "open" : ""}>
+      <summary><h2>${esc(p.name)}</h2>
+        <a class="maps-btn" href="${mapsQ(p.maps)}" target="_blank" rel="noopener" title="Open in Google Maps">${ICON.pin}</a></summary>
+      <div class="place-body">
+        <div class="place-weather" hidden></div>
+        <div class="section-title">Stay</div>
+        ${stays.length ? stays.map(b => stayHtml(b, false)).join("") : '<p class="muted">No stay confirmed.</p>'}
+        ${activities.length ? `<div class="section-title">Activities</div>${activities.map(b => `<div class="stay"><strong>${esc(b.title)}</strong><div class="codes">${(b.codes || []).map(c => codeChip(c.label, c.value)).join("")}</div></div>`).join("")}` : ""}
+        ${transport.length ? `<div class="section-title">Transport</div>${transport.map(b => `<a class="booking-link" href="#bookings/${b.id}">${b.type === "bus" ? ICON.bus : ICON.plane}${esc(b.title)}</a>`).join("")}` : ""}
+        <div data-spots-wrap="${p.id}">${spotsSection(p.id)}</div>
+        <div data-links-wrap="${p.id}">${linksSection(p, false)}</div>
+        <div class="section-title">My notes</div>
+        <textarea class="notes" data-note="place.${p.id}" rows="3" placeholder="Notes about ${esc(p.short)}">${esc(S.get("notes.place." + p.id, ""))}</textarea>
+      </div></details>`;
+  }
+
+  pages.places = function (arg) {
+    const st = tripState();
+    const cur = arg || (st.phase === "during" && T.days[st.index].place) || null;
+    const hasUnassigned = allSpots("unassigned").length > 0;
+    view.innerHTML = T.places.map(p => placeCard(p, p.id === cur)).join("") +
+      (hasUnassigned ? `<section class="card place"><h2>Unassigned spots</h2>
+        <p class="muted">Pins that could not be matched to a place. Use the selector to move them.</p>
+        <div data-spots-wrap="unassigned">${spotsSection("unassigned")}</div></section>` : "");
+    view.querySelectorAll("details.place").forEach(det => {
+      const load = () => {
+        if (!det.open || det.dataset.wloaded) return;
+        det.dataset.wloaded = 1;
+        const p = placeById(det.dataset.placeCard);
+        fillWeather(det.querySelector(".place-weather"), "Now in " + p.short, p.lat, p.lon);
+      };
+      det.addEventListener("toggle", load);
+      load();
+    });
+    if (cur) setTimeout(() => { const el = document.getElementById("place-" + cur); el && el.scrollIntoView({ block: "start" }); }, 50);
+  };
+
+  function refreshSpots(placeId) {
+    const wrap = view.querySelector(`[data-spots-wrap="${placeId}"]`);
+    if (wrap) wrap.innerHTML = spotsSection(placeId);
+    if (placeId !== "unassigned" && !view.querySelector('[data-spots-wrap="unassigned"]') && allSpots("unassigned").length) pages.places(placeId);
+  }
+
+  pages.bookings = function (arg) {
+    const groups = [["flight", "Flights"], ["bus", "Buses"], ["stay", "Stays"], ["activity", "Activities"], ["protection", "Ticket protection"]];
+    view.innerHTML = groups.map(([type, label]) => {
+      const list = T.bookings.filter(b => b.type === type);
+      if (!list.length) return "";
+      return `<h3 class="group-title">${label}</h3>` + list.map(b => {
+        const first = b.legs ? b.legs[0].dep.slice(0, 10) : b.checkIn;
+        return `<details class="card booking" id="booking-${b.id}" ${arg === b.id ? "open" : ""}>
+          <summary><div><h2>${esc(b.title)}</h2>${first ? `<div class="muted">${fmtDate(first)}${b.checkOut ? " - " + fmtDate(b.checkOut) : ""}</div>` : ""}</div></summary>
+          <div class="booking-body">
+            ${b.type === "stay" ? stayHtml(b, true) : `
+              ${(b.legs || []).map(l => `<div class="leg-date">${fmtDate(l.dep)}</div>` + legHtml(l.id)).join("")}
+              ${b.legs ? "" : `<div class="codes">${(b.codes || []).map(c => codeChip(c.label, c.value)).join("")}</div>`}
+              ${b.info ? `<ul class="remarks">${b.info.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}`}
+            ${docsBlock("booking:" + b.id)}
+          </div></details>`;
+      }).join("");
+    }).join("") + `<p class="muted small-text pad">Missing a booking? Send the confirmation PDF in the chat and it will be added here and in the itinerary.</p>`;
+    loadDocs(view);
+    if (arg) setTimeout(() => { const el = document.getElementById("booking-" + arg); el && el.scrollIntoView({ block: "start" }); }, 50);
+  };
+
+  pages.emergency = function () {
+    const E = T.emergency;
+    view.innerHTML = `
+      <section class="card">
+        <h2>Emergency numbers (Vietnam)</h2>
+        <ul class="numbers">${E.numbers.map(n => `<li><span>${esc(n.label)}</span><a class="btn small" href="tel:${esc(n.value.replace(/\s/g, ""))}">${ICON.phone}${esc(n.value)}</a></li>`).join("")}</ul>
+      </section>
+      <section class="card">
+        <h2>Insurance</h2>
+        ${E.insurance ? `<ul class="remarks">${E.insurance.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : '<p class="muted">Travel insurance details will be added when the document is uploaded.</p>'}
+        ${docsBlock("insurance", "Insurance documents on this device")}
+      </section>
+      <section class="card">
+        <h2>Health and vaccinations</h2>
+        <p class="muted small-text">Summary of the LCR travel health leaflets.</p>
+        ${E.health.map(h => `<div class="section-title">${esc(h.title)}</div><ul class="remarks">${h.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}
+      </section>`;
+    loadDocs(view);
+  };
+
+  /* ---------- router ---------- */
+  const TITLES = { home: "Vietnam", itinerary: "Itinerary", places: "Places", bookings: "Bookings", emergency: "Emergency" };
+  function route() {
+    const [page, arg] = (location.hash.replace(/^#/, "") || "home").split("/");
+    const name = pages[page] ? page : "home";
+    document.querySelectorAll(".tabbar a").forEach(a => a.classList.toggle("active", a.dataset.tab === name));
+    document.getElementById("page-title").textContent = TITLES[name];
+    window.scrollTo(0, 0);
+    pages[name](arg);
+  }
+  window.addEventListener("hashchange", route);
+
+  /* ---------- delegated events ---------- */
+  view.addEventListener("click", e => {
+    const t = e.target.closest("button, a, input");
+    if (!t) return;
+    const ds = t.dataset;
+
+    if (ds.copy) { e.preventDefault(); copy(ds.copy); return; }
+
+    if (ds.docOpen) {
+      S.docs.get(ds.docOpen).then(d => { if (d) window.open(URL.createObjectURL(d.blob), "_blank"); });
+      return;
+    }
+    if (ds.docDel) {
+      if (confirm("Remove this document from the device?")) S.docs.remove(ds.docDel).then(() => loadDocs(view));
+      return;
+    }
+
+    if (ds.editSave) {
+      const date = ds.editSave;
+      const title = view.querySelector(`[data-edit-title="${date}"]`).value.trim();
+      const plan = view.querySelector(`[data-edit-plan="${date}"]`).value.trim();
+      S.set("dayEdits." + date, (title || plan) ? { title, plan } : undefined);
+      toast("Saved"); route(); return;
+    }
+    if (ds.editReset) { S.set("dayEdits." + ds.editReset, undefined); toast("Reset"); route(); return; }
+
+    if (ds.move) {
+      const li = t.closest(".spot"), placeId = li.dataset.place;
+      const ids = allSpots(placeId).map(s => s.id);
+      const i = ids.indexOf(li.dataset.spot), j = ds.move === "up" ? i - 1 : i + 1;
+      if (j < 0 || j >= ids.length) return;
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+      S.set("spots.order." + placeId, ids);
+      refreshSpots(placeId); return;
+    }
+    if (ds.spotDel) {
+      const li = t.closest(".spot");
+      S.set("spots.custom", S.get("spots.custom", []).filter(s => s.id !== ds.spotDel));
+      refreshSpots(li.dataset.place); return;
+    }
+
+    if (ds.linksEdit) { view.querySelector(`[data-links-wrap="${ds.linksEdit}"]`).innerHTML = linksSection(placeById(ds.linksEdit), true); return; }
+    if (ds.linkAdd) {
+      const row = document.createElement("div");
+      row.className = "link-row";
+      row.innerHTML = `<input type="text" data-f="title" placeholder="Title"><input type="url" data-f="url" placeholder="https://..."><button class="icon-btn" data-link-del>${ICON.x}</button>`;
+      t.closest(".row").before(row); return;
+    }
+    if ("linkDel" in ds) { t.closest(".link-row").remove(); return; }
+    if (ds.linksSave) {
+      const p = placeById(ds.linksSave);
+      const rows = [...view.querySelectorAll(`[data-links-form="${p.id}"] .link-row`)];
+      const links = rows.map(r => ({ title: r.querySelector('[data-f="title"]').value.trim(), url: r.querySelector('[data-f="url"]').value.trim() }))
+        .filter(l => l.url).map(l => ({ title: l.title || l.url, url: /^https?:\/\//i.test(l.url) ? l.url : "https://" + l.url }));
+      S.set("links." + p.id, links);
+      view.querySelector(`[data-links-wrap="${p.id}"]`).innerHTML = linksSection(p, false);
+      toast("Links saved"); return;
+    }
+    if (ds.linksReset) {
+      const p = placeById(ds.linksReset);
+      S.set("links." + p.id, undefined);
+      view.querySelector(`[data-links-wrap="${p.id}"]`).innerHTML = linksSection(p, false); return;
+    }
+  });
+
+  view.addEventListener("change", e => {
+    const t = e.target, ds = t.dataset;
+    if (ds.dayDone) {
+      S.set("dayDone." + ds.dayDone, t.checked || undefined);
+      t.closest(".tl-item").classList.toggle("done", t.checked); return;
+    }
+    if (ds.paid) { S.set("paid." + ds.paid, t.checked); route(); return; }
+    if (ds.visit) {
+      S.set("spots.state." + ds.visit + ".visited", t.checked || undefined);
+      refreshSpots(t.closest(".spot").dataset.place); return;
+    }
+    if (ds.reassign) {
+      const from = t.closest(".spot").dataset.place, to = t.value;
+      if (ds.custom === "1") {
+        S.set("spots.custom", S.get("spots.custom", []).map(s => s.id === ds.reassign ? { ...s, placeId: to } : s));
+      } else {
+        const moved = S.get("spots.moved", {}); moved[ds.reassign] = to; S.set("spots.moved", moved);
+      }
+      toast("Moved"); pages.places(to === "unassigned" ? from : to); return;
+    }
+    if (ds.docAdd && t.files && t.files[0]) {
+      const f = t.files[0];
+      S.docs.add(ds.docAdd, f).then(() => { toast("Added " + f.name); loadDocs(view); })
+        .catch(() => toast("Could not save the document"));
+      t.value = ""; return;
+    }
+  });
+
+  let noteTimer;
+  view.addEventListener("input", e => {
+    const t = e.target, ds = t.dataset;
+    if (ds.note) {
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(() => S.set("notes." + ds.note, t.value || undefined), 300);
+    }
+    if (ds.comment) S.set("spots.state." + ds.comment + ".comment", t.value || undefined);
+  });
+
+  view.addEventListener("submit", e => {
+    const f = e.target;
+    if (!f.dataset.addSpot) return;
+    e.preventDefault();
+    const url = f.url.value.trim();
+    const name = f.name.value.trim() || nameFromMapsUrl(url);
+    if (!name) { toast("Give the spot a name"); return; }
+    const list = S.get("spots.custom", []);
+    list.push({ id: "c-" + uid(), placeId: f.dataset.addSpot, name, url, desc: "" });
+    S.set("spots.custom", list);
+    refreshSpots(f.dataset.addSpot);
+    toast("Spot added");
+  });
+
+  // swipe left on a spot: send it to the bottom of the list
+  let sx = 0, sy = 0, sEl = null;
+  view.addEventListener("touchstart", e => {
+    const li = e.target.closest(".spot");
+    if (!li || e.target.closest("input, select, button")) { sEl = null; return; }
+    sEl = li; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, { passive: true });
+  view.addEventListener("touchmove", e => {
+    if (!sEl) return;
+    const dx = e.touches[0].clientX - sx;
+    if (dx < 0 && Math.abs(e.touches[0].clientY - sy) < 30) sEl.style.transform = `translateX(${Math.max(dx, -120)}px)`;
+  }, { passive: true });
+  view.addEventListener("touchend", e => {
+    if (!sEl) return;
+    const li = sEl; sEl = null;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    li.style.transform = "";
+    if (dx < -80 && Math.abs(dy) < 40) {
+      const placeId = li.dataset.place;
+      const ids = allSpots(placeId).map(s => s.id).filter(id => id !== li.dataset.spot);
+      ids.push(li.dataset.spot);
+      S.set("spots.order." + placeId, ids);
+      refreshSpots(placeId);
+      toast("Moved to the bottom");
+    }
+  });
+
+  /* ---------- offline badge + service worker ---------- */
+  const badge = document.getElementById("offline-badge");
+  const net = () => { badge.hidden = navigator.onLine; };
+  window.addEventListener("online", () => { net(); route(); });
+  window.addEventListener("offline", net);
+  net();
+
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+
+  route();
+})();
