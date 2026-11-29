@@ -73,7 +73,7 @@ window.TRIP = {
       info: [
         "Baggage: 2 x 23 kg checked, 1 x 8 kg carry-on, plus 1 personal item",
         "Fare: non-refundable, non-endorsable. Total USD 877.20 (paid)",
-        "Customer service: 95530"
+        "Customer service: +86 21 2069 5530 (global, 24/7), 95530 (within China)"
       ],
       legs: [
         { id: "mu230", number: "MU230", dep: "2026-12-28T17:05", arr: "2026-12-29T11:30",
@@ -269,45 +269,10 @@ window.TRIP = {
       { label: "Fire", value: "114" },
       { label: "Ambulance", value: "115" },
       { label: "Search and rescue", value: "112" },
+      { label: "China Eastern, global hotline 24/7", value: "+86 21 2069 5530" },
+      { label: "China Eastern, from within China", value: "95530" },
       { label: "Vietnam Airlines contact centre", value: "1900 1100" },
       { label: "Booking.com 24/7", value: "+48 22 306 0855" }
-    ],
-    // Summarised from the LCR (Dutch travel health) leaflets in the project
-    health: [
-      { title: "Vaccinations", items: [
-        "The documents contain no personal vaccination record. Bring your yellow vaccination booklet.",
-        "Most vaccinations protect for years; some need a booster (see lcr.nl, 'Reisvaccinaties')."
-      ] },
-      { title: "Bite, scratch or lick by a mammal (rabies risk)", items: [
-        "Rinse the wound for 15 minutes under running water and clean it with soap.",
-        "Disinfect with 70% alcohol or betadine.",
-        "Call the emergency centre of your health or travel insurance right away.",
-        "Get to a doctor or hospital as soon as possible, preferably within 24 hours, even if vaccinated against rabies.",
-        "Avoid contact with dogs, cats, monkeys and bats; don't feed animals, don't touch sick or dead animals."
-      ] },
-      { title: "Mosquitoes, malaria, dengue, zika, chikungunya", items: [
-        "Low malaria risk: anti-mosquito measures are advised, not tablets.",
-        "Malaria mosquitoes bite between sunset and sunrise; dengue, zika and chikungunya mosquitoes bite during the day.",
-        "Use 30-50% DEET on uncovered skin (adults: max 4x/24h at 21-30%, 3x at 31-40%, 2x at 41-50%). Sunscreen first, then DEET.",
-        "Long sleeves, long trousers, closed shoes and socks in the evening; sleep under a mosquito net or in an air-conditioned room.",
-        "Fever (above 38.5 C), headache, muscle pain or flu-like symptoms during or months after the trip: see a doctor and mention the trip."
-      ] },
-      { title: "Fresh water (schistosomiasis)", items: [
-        "Avoid swimming or wading in fresh lakes, rivers and streams.",
-        "If you were in the water, dry off quickly; don't let it dry on your skin."
-      ] },
-      { title: "Travel pharmacy checklist", items: [
-        "Plasters, sterile gauze, bandages, tweezers, scissors, thermometer, tick card",
-        "ORS (oral rehydration salts) and loperamide for diarrhoea",
-        "Paracetamol or ibuprofen (no aspirin)",
-        "DEET 20-50%, impregnated mosquito net, sunscreen SPF 30+, lip balm with SPF",
-        "70% alcohol and wound disinfectant",
-        "Own medication in original packaging; health insurance card and travel insurance policy number"
-      ] },
-      { title: "Other", items: [
-        "Traffic is the main risk: avoid scooters, always wear a helmet, avoid travelling at night, use seat belts.",
-        "Cough longer than 3 weeks after the trip: see a doctor (tuberculosis risk)."
-      ] }
     ],
     insurance: null // to be added when the document is uploaded
   }

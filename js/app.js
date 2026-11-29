@@ -106,9 +106,15 @@
         <div><div class="wlabel">${esc(label)}</div><div class="muted">${esc(WMO[c.weather_code] || "")}, feels ${Math.round(c.apparent_temperature)}&deg;, humidity ${c.relative_humidity_2m}%, wind ${Math.round(c.wind_speed_10m)} km/h</div></div></div>
       <div class="wdays">${days}</div></div>`;
   }
+  function weatherEmpty(label) {
+    return `<div class="weather wempty"><div class="wmain"><div class="wtemp">--&deg;C</div>
+      <div><div class="wlabel">${esc(label)}</div><div class="muted">Weather appears here when online</div></div></div>
+      <div class="wdays"><div class="wday">&nbsp;</div><div class="wday">&nbsp;</div><div class="wday">&nbsp;</div></div></div>`;
+  }
   function fillWeather(el, label, lat, lon) {
-    fetchWeather(lat, lon).then(w => { el.innerHTML = weatherHtml(label, w); el.hidden = false; })
-      .catch(() => { el.innerHTML = ""; el.hidden = true; });
+    el.hidden = false;
+    el.innerHTML = weatherEmpty(label);
+    fetchWeather(lat, lon).then(w => { el.innerHTML = weatherHtml(label, w); }).catch(() => {});
   }
   function nearestPlace(lat, lon) {
     let best = null, bestD = Infinity;
@@ -209,7 +215,7 @@
     const label = st.phase === "before" ? `Starts in ${st.daysLeft} day${st.daysLeft === 1 ? "" : "s"}` :
       st.phase === "after" ? "Trip finished" : "Today";
     view.innerHTML = `
-      <section id="home-weather" class="card weather-card" hidden></section>
+      <section id="home-weather" class="card weather-card"></section>
       <section class="card">
         <h2>VND to EUR</h2>
         <div class="converter">
@@ -436,21 +442,18 @@
         ${E.insurance ? `<ul class="remarks">${E.insurance.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : '<p class="muted">Travel insurance details will be added when the document is uploaded.</p>'}
         ${docsBlock("insurance", "Insurance documents on this device")}
       </section>
-      <section class="card">
-        <h2>Health and vaccinations</h2>
-        <p class="muted small-text">Summary of the LCR travel health leaflets.</p>
-        ${E.health.map(h => `<div class="section-title">${esc(h.title)}</div><ul class="remarks">${h.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}
-      </section>`;
+      `;
     loadDocs(view);
   };
 
   /* ---------- router ---------- */
-  const TITLES = { home: "Vietnam", itinerary: "Itinerary", places: "Places", bookings: "Bookings", emergency: "Emergency" };
+  const TITLES = { home: "Home", itinerary: "Itinerary", places: "Places", bookings: "Bookings", emergency: "Emergency" };
   function route() {
     const [page, arg] = (location.hash.replace(/^#/, "") || "home").split("/");
     const name = pages[page] ? page : "home";
     document.querySelectorAll(".tabbar a").forEach(a => a.classList.toggle("active", a.dataset.tab === name));
-    document.getElementById("page-title").textContent = TITLES[name];
+    document.getElementById("page-title").textContent = "VIETNAM BABBBY: " + TITLES[name];
+    document.title = "VIETNAM BABBBY: " + TITLES[name];
     window.scrollTo(0, 0);
     pages[name](arg);
   }
