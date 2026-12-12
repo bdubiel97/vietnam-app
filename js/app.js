@@ -525,14 +525,14 @@
     narrow: `<svg class="cam-ic" viewBox="0 0 60 30"><use href="#cam-ele" x="0" y="11" width="18" height="13"/><use href="#cam-ele" x="13" y="7" width="24" height="18"/><use href="#cam-ele" x="27" y="2" width="33" height="25"/></svg>`
   };
   const CAM_RECIPES = [
-    { title: "Landscape in good light", mode: "A / Av", ap: "f/8 - f/11", sh: "about 1/125 - 1/500",
-      tips: ["Narrow aperture keeps foreground and horizon sharp.", "Focus about a third into the scene.", "If the shutter drops below 1/60, steady the camera or open up to f/5.6."] },
-    { title: "Portrait with bokeh", mode: "A / Av", ap: "widest your lens has (f/2.8 or lower)", sh: "fast, 1/250 or quicker",
-      tips: ["Focus on the eyes.", "Put distance between the person and the background, and get close to the person: more blur.", "In bright sun the camera may run out of fast shutter speeds: move into shade or close to f/4 - f/5.6."] },
-    { title: "Night street with light trails (tripod)", mode: "S / Tv (or B / M)", ap: "f/8 - f/16", sh: '2" - 15" (long)',
-      tips: ["Tripod plus self-timer or cable release, so nothing moves the camera.", "Moving cars become light trails, buildings stay sharp.", "Longer shutter = longer trails. A narrower aperture lets you keep the shutter open longer.", "Film needs a bit more time on exposures over about 1 second (reciprocity), so go slightly longer than metered."] },
-    { title: "Street, sharp overall (day / evening)", mode: "A / Av", ap: "f/8 by day, f/5.6 in the evening", sh: "1/125 or faster (never below 1/60)",
-      tips: ["Middle aperture keeps most of the scene in focus.", "If the shutter shown drops below 1/60, open the aperture one step (f/5.6 to f/4).", "Faster than 1/250 freezes people walking."] }
+    { title: "Landscape in good light", mode: "A", ap: "f/8 - f/11", sh: "about 1/250 - 1/500 in sun",
+      tips: ["Zoom at 35mm or the 50mm.", "Narrow aperture keeps foreground and horizon sharp; focus about a third into the scene.", "If the speed shown drops below 1/60 (1/125 at 105mm), open up to f/5.6."] },
+    { title: "Portrait with bokeh", mode: "A", ap: "50mm: f/1.7 - f/2.8. Zoom: 105mm at f/4.5", sh: "camera picks, max 1/1000",
+      tips: ["The 50mm f/1.7 gives the strongest blur; with the zoom use the 105mm end and stand close.", "Focus on the eyes; keep the background far behind the person.", "In full sun f/1.7 needs more than 1/1000: go to f/4 - f/5.6 or move into shade. Kodak Gold tolerates a little overexposure, not a lot.", "In shade, overcast or evening light f/1.7 - f/2.8 works well."] },
+    { title: "Night street with light trails (tripod)", mode: "B (or A)", ap: "f/8 - f/11", sh: '4" - 15"',
+      tips: ["Tripod plus self-timer or cable release, so nothing moves the camera.", "Bulb: hold the release and count, try 4, 8 and 15 seconds. In A the camera times up to 4 seconds itself.", "Moving cars become light trails, buildings stay sharp. Longer = longer trails.", "Beyond about 1 second film needs a bit more time than metered, so go slightly longer and take a few versions."] },
+    { title: "Street, sharp overall (day / evening)", mode: "A", ap: "f/8 by day, f/2.8 - f/4 in the evening", sh: "1/125 or faster, never below 1/60",
+      tips: ["By day f/8 keeps most of the scene in focus.", "In the evening the 50mm f/1.7 is the better lens: open up until the speed is 1/60 or faster.", "1/250 or faster freezes people walking."] }
   ];
   function cameraHtml() {
     const sides = (a, b, ia, ib) => `<div class="scale-sides"><div>${ia ? camIcon[ia] : ""}${a}</div><div>${ib ? camIcon[ib] : ""}${b}</div></div>`;
@@ -540,10 +540,11 @@
       <summary><h2>Camera cheater</h2></summary>
 
       <div class="section-title">Shutter speed</div>
-      ${scaleRow("s-shutter", "Slow", "Shutter speed / movement", "Fast", ['1"', "1/2", "1/4", "1/8", "1/15", "1/30", "1/60", "1/125", "1/250", "1/500", "1/1000", "1/2000"], 6)}
+      ${scaleRow("s-shutter", "Slow", "Shutter speed / movement", "Fast", ['4"', '2"', '1"', "1/2", "1/4", "1/8", "1/15", "1/30", "1/60", "1/125", "1/250", "1/500", "1/1000"], 8)}
       ${sides("<b>Slow:</b> more light, blurs movement, pair with a narrow aperture.", "<b>Fast:</b> less light, freezes movement, pair with a wide aperture.", "slow", "fast")}
       <ul class="remarks">
-        <li>Below 1/60 handheld, expect camera shake.</li>
+        <li>Handheld, keep the shutter at least 1/focal length: 1/60 with the 50mm, 1/125 at the zoom's 105mm end.</li>
+        <li>The X-700 tops out at 1/1000.</li>
         <li>500 on screen means 1/500 s. A quote mark means whole seconds: 2" = 2 seconds.</li>
         <li>Darker scene: slower shutter. Brighter scene: faster shutter.</li>
       </ul>
@@ -553,27 +554,35 @@
       <div class="irises">${["2.8", "4", "5.6", "8", "11", "16", "22"].map(iris).join("")}</div>
       ${sides("<b>Wide (low f):</b> more light, faster shutter, shallow depth of field (blurry background).", "<b>Narrow (high f):</b> less light, slower shutter, deep depth of field (more in focus).", "wide", "narrow")}
       <ul class="remarks">
-        <li>Higher f-number = smaller hole. The range you get depends on the lens.</li>
+        <li>Higher f-number = smaller hole. The range depends on the lens: the 50mm opens to f/1.7, the 35-105mm zoom only to f/3.5 (at 35mm) or f/4.5 (at 105mm).</li>
       </ul>
 
       <div class="section-title">Exposure compensation</div>
       ${scaleRow("s-ev", "Darker (-)", "Exposure compensation", "(+) Brighter", ["-3", "-2", "-1", "0", "+1", "+2", "+3"], 3)}
       ${sides("<b>Minus:</b> darker photo, keeps detail in highlights, loses it in shadows.", "<b>Plus:</b> brighter photo, keeps detail in shadows, loses it in highlights.")}
       <ul class="remarks">
+        <li>The X-700 dial goes to -2 / +2 in half steps (unlock it with the small button).</li>
         <li>Always set it back to 0 afterwards.</li>
-        <li>Some cameras show + on the left and - on the right.</li>
       </ul>
 
-      <div class="section-title">Priority modes</div>
+      <div class="section-title">Your setup: Minolta X-700 + Kodak Gold 200</div>
       <div class="modes">
-        <div><span class="mode-key">S / Tv</span><b>Shutter priority</b><span>You pick the shutter speed, the camera picks the aperture. Use it to freeze or blur movement.</span></div>
-        <div><span class="mode-key">A / Av</span><b>Aperture priority</b><span>You pick the aperture, the camera picks the shutter speed. Use it to control background blur.</span></div>
+        <div><span class="mode-key">P</span><b>Program</b><span>Camera sets both. Fine for quick snaps; it leans to fast speeds and wide apertures.</span></div>
+        <div><span class="mode-key">A</span><b>Aperture priority</b><span>You set the aperture ring on the lens, the camera picks the shutter (4" to 1/1000). Use this most of the time.</span></div>
+        <div><span class="mode-key">M</span><b>Manual</b><span>You set both (1" to 1/1000). The viewfinder LED shows the speed the meter recommends.</span></div>
+        <div><span class="mode-key">B</span><b>Bulb</b><span>Shutter stays open as long as you hold the release. For night shots on a tripod.</span></div>
       </div>
+      <ul class="remarks">
+        <li>No shutter priority (S/Tv) on the X-700: to pick the speed yourself, use M.</li>
+        <li>Set the film speed dial to ISO 200 for Kodak Gold 200.</li>
+        <li>At ISO 200 the auto exposure is reliable from 1/2 to 1/1000 s. The meter struggles in very dark scenes.</li>
+        <li>AE lock: point at the important part, hold the lock, recompose, shoot.</li>
+      </ul>
       <ol class="steps">
-        <li>Turn the mode dial (or the menu) to S/Tv or A/Av.</li>
-        <li>Half-press the shutter button to wake the camera.</li>
-        <li>Turn the control dial: one way faster / wider, the other way slower / narrower.</li>
-        <li>Watch the other value change: the camera keeps the exposure balanced.</li>
+        <li>Turn the mode dial to A.</li>
+        <li>Set the aperture on the lens ring.</li>
+        <li>Half-press the shutter button: the viewfinder shows the shutter speed the camera chose.</li>
+        <li>Too slow for handheld? Open the aperture (smaller f-number) until it is fast enough.</li>
       </ol>
 
       <div class="section-title">Examples</div>
@@ -582,7 +591,7 @@
         <div class="recipe-vals"><div><span>Aperture</span><strong>${r.ap}</strong></div><div><span>Shutter</span><strong>${r.sh}</strong></div></div>
         <ul class="remarks">${r.tips.map(t => `<li>${t}</li>`).join("")}</ul>
       </div>`).join("")}</div>
-      <p class="muted small-text">Shutter speeds are a guide: the right one depends on the light and on your film's ISO. In priority modes the camera sets the other value for you.</p>
+      <p class="muted small-text">Shutter speeds are a guide for ISO 200 film. In A mode the camera sets the speed for you.</p>
     </details>`;
   }
 
