@@ -259,11 +259,11 @@ details.edit[open] > summary { margin-bottom: .3rem; }
 .todo-add input { flex: 1; }
 
 /* camera cheat sheet */
-.camera > summary { display: flex; align-items: center; justify-content: space-between; }
-.camera > summary h2 { margin: 0; }
-.camera > summary::after { content: ""; width: 8px; height: 8px; border: solid #6d5a56; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .2s; }
-.camera[open] > summary::after { transform: rotate(45deg); }
-.camera[open] > summary { margin-bottom: .6rem; }
+.fold > summary { min-height: 28px; display: flex; align-items: center; justify-content: space-between; }
+.fold > summary h2 { margin: 0; }
+.fold > summary::after { content: ""; width: 8px; height: 8px; border: solid #6d5a56; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .2s; }
+.fold[open] > summary::after { transform: rotate(45deg); }
+.fold[open] > summary { margin-bottom: .6rem; }
 .scale { margin: .3rem 0 .4rem; }
 .scale-bar { display: flex; justify-content: space-between; align-items: center; gap: .4rem; padding: .35rem .7rem; border-radius: 8px;
   font-size: .68rem; font-weight: 600; text-transform: uppercase; color: rgba(20, 8, 6, .75); }

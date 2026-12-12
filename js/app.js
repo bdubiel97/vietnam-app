@@ -536,7 +536,7 @@
   ];
   function cameraHtml() {
     const sides = (a, b, ia, ib) => `<div class="scale-sides"><div>${ia ? camIcon[ia] : ""}${a}</div><div>${ib ? camIcon[ib] : ""}${b}</div></div>`;
-    return `${CAM_DEFS}<details class="card camera" id="camera-card">
+    return `${CAM_DEFS}<details class="card camera fold" id="camera-card">
       <summary><h2>Camera cheater</h2></summary>
 
       <div class="section-title">Shutter speed</div>
@@ -600,15 +600,15 @@
     view.innerHTML = `
       ${todosHtml()}
       ${cameraHtml()}
-      <section class="card">
-        <h2>Emergency numbers (Vietnam)</h2>
+      <details class="card fold">
+        <summary><h2>Emergency numbers (Vietnam)</h2></summary>
         <ul class="numbers">${E.numbers.map(n => `<li><span>${esc(n.label)}</span><a class="btn small" href="tel:${esc(n.value.replace(/\s/g, ""))}">${ICON.phone}${esc(n.value)}</a></li>`).join("")}</ul>
-      </section>
-      <section class="card">
-        <h2>Insurance</h2>
+      </details>
+      <details class="card fold">
+        <summary><h2>Insurance</h2></summary>
         ${E.insurance ? `<ul class="remarks">${E.insurance.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : '<p class="muted">Travel insurance details will be added when the document is uploaded.</p>'}
         ${docsBlock("insurance", "Insurance documents on this device")}
-      </section>
+      </details>
       `;
     loadDocs(view);
   };

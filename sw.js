@@ -1,5 +1,5 @@
 /* Offline support: app files are cached; bump VERSION on every release so phones pick up changes. */
-const VERSION = "v10";
+const VERSION = "v11";
 const CACHE = "trip-" + VERSION;
 const FILES = [
   "./", "index.html", "css/style.css", "js/data.js", "js/store.js", "js/app.js",
