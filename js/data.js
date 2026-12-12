@@ -76,7 +76,7 @@ window.TRIP = {
         "Customer service: +86 21 2069 5530 (global, 24/7), 95530 (within China)"
       ],
       legs: [
-        { id: "mu230", number: "MU230", dep: "2026-12-28T17:05", arr: "2026-12-29T11:30",
+        { id: "mu230", tz: "+01:00", tzName: "Amsterdam time", checkinOpensH: 48, checkinClosesMin: 60, number: "MU230", dep: "2026-12-28T17:05", arr: "2026-12-29T11:30",
           from: { name: "Amsterdam Schiphol (AMS)", maps: "Amsterdam Airport Schiphol" },
           to: { name: "Shanghai Pudong (PVG) T1", maps: "Shanghai Pudong International Airport Terminal 1" },
           checkin: [
@@ -85,7 +85,7 @@ window.TRIP = {
             "Airport counter: opens about 3h before departure, closes 60 min before (Schiphol)"
           ],
           remarks: ["Boarding gate closes 15 min before departure", "Airbus A332, meals: hot main meal, breakfast"] },
-        { id: "mu281", number: "MU281", dep: "2026-12-29T21:50", arr: "2026-12-30T01:10",
+        { id: "mu281", tz: "+08:00", tzName: "Shanghai time", checkinOpensH: 48, checkinClosesMin: 60, number: "MU281", dep: "2026-12-29T21:50", arr: "2026-12-30T01:10",
           from: { name: "Shanghai Pudong (PVG) T1", maps: "Shanghai Pudong International Airport Terminal 1" },
           to: { name: "Ho Chi Minh City Tan Son Nhat (SGN) T2", maps: "Tan Son Nhat International Airport Terminal 2" },
           checkin: [
@@ -94,7 +94,7 @@ window.TRIP = {
             "Airport counter at PVG T1: opens about 3h before departure, closes 50 min before. On a through ticket, checking in at Schiphol usually covers this leg too"
           ],
           remarks: ["Transit in Shanghai: 10h20m", "Boarding gate closes 20 min before departure", "No meals"] },
-        { id: "mu282", number: "MU282", dep: "2027-01-16T02:10", arr: "2027-01-16T07:10",
+        { id: "mu282", tz: "+07:00", tzName: "Vietnam time", checkinOpensH: 48, checkinClosesMin: 60, number: "MU282", dep: "2027-01-16T02:10", arr: "2027-01-16T07:10",
           from: { name: "Ho Chi Minh City Tan Son Nhat (SGN) T2", maps: "Tan Son Nhat International Airport Terminal 2" },
           to: { name: "Shanghai Pudong (PVG) T1", maps: "Shanghai Pudong International Airport Terminal 1" },
           checkin: [
@@ -103,7 +103,7 @@ window.TRIP = {
             "Airport counter at SGN T2: opens about 3h before departure (around 23:10 on 15 Jan), closes 01:20"
           ],
           remarks: ["Early-morning departure: arrive at the airport in advance", "Boarding gate closes 15 min before departure"] },
-        { id: "mu229", number: "MU229", dep: "2027-01-16T09:00", arr: "2027-01-16T14:30",
+        { id: "mu229", tz: "+08:00", tzName: "Shanghai time", checkinOpensH: 48, checkinClosesMin: 60, number: "MU229", dep: "2027-01-16T09:00", arr: "2027-01-16T14:30",
           from: { name: "Shanghai Pudong (PVG) T1", maps: "Shanghai Pudong International Airport Terminal 1" },
           to: { name: "Amsterdam Schiphol (AMS)", maps: "Amsterdam Airport Schiphol" },
           checkin: [
@@ -170,7 +170,7 @@ window.TRIP = {
         "Contact centre: 1900 1100 (in Vietnam), +84 24 38320320 (abroad)"
       ],
       legs: [
-        { id: "vn8070", number: "VN8070", dep: "2027-01-08T11:40", arr: "2027-01-08T12:35",
+        { id: "vn8070", tz: "+07:00", tzName: "Vietnam time", checkinOpensH: 24, checkinClosesMin: 60, number: "VN8070", dep: "2027-01-08T11:40", arr: "2027-01-08T12:35",
           from: { name: "Can Tho International Airport (VCA)", maps: "Can Tho International Airport" },
           to: { name: "Con Dao Airport (VCS)", maps: "Con Dao Airport" },
           checkin: [
@@ -193,7 +193,7 @@ window.TRIP = {
         "Contact centre: 1900 1100 (in Vietnam), +84 24 38320320 (abroad)"
       ],
       legs: [
-        { id: "vn8062", number: "VN8062", dep: "2027-01-12T13:40", arr: "2027-01-12T14:45",
+        { id: "vn8062", tz: "+07:00", tzName: "Vietnam time", checkinOpensH: 24, checkinClosesMin: 60, number: "VN8062", dep: "2027-01-12T13:40", arr: "2027-01-12T14:45",
           from: { name: "Con Dao Airport (VCS)", maps: "Con Dao Airport" },
           to: { name: "Ho Chi Minh City Tan Son Nhat (SGN) T3", maps: "Tan Son Nhat International Airport Terminal 3" },
           checkin: [

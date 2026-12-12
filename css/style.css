@@ -113,6 +113,15 @@ input[type="checkbox"]::after { content: ""; width: 6px; height: 11px; border: s
 input[type="checkbox"]:checked { background: var(--amber); border-color: var(--amber); }
 input[type="checkbox"]:checked::after { border-color: #2a1505; }
 
+/* check-in reminders */
+.reminder { display: flex; gap: .65rem; align-items: flex-start; background: rgba(227, 174, 74, .14); color: #F1DDB0;
+  border-radius: 12px; padding: .7rem .9rem; margin-bottom: .6rem; font-size: .92rem; line-height: 1.35; }
+.reminder strong { color: var(--yellow); }
+.reminder-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); flex: none; margin-top: .4rem; }
+.reminder.open { background: rgba(192, 32, 26, .28); color: #F8DAD5; }
+.reminder.open .reminder-dot { background: #FF6B5B; }
+.reminder + #home-weather { margin-top: .4rem; }
+
 /* weather */
 .weather-card { background: linear-gradient(160deg, #5E0A0C, #2B0B0A); }
 .weather { font-size: .9rem; }

@@ -126,6 +126,44 @@
     return bestD < 60 ? best : null;
   }
 
+
+  /* ---------- check-in reminders ---------- */
+  function checkinReminders() {
+    const now = Date.now(), out = [];
+    T.bookings.forEach(b => (b.legs || []).forEach(l => {
+      if (!l.checkinOpensH || !l.tz) return;
+      const depNaive = Date.parse(l.dep + ":00Z");               // local time treated as UTC for formatting
+      const depAbs = Date.parse(l.dep + ":00" + l.tz);           // real moment
+      const openAbs = depAbs - l.checkinOpensH * 3600000;
+      const closeAbs = depAbs - (l.checkinClosesMin || 60) * 60000;
+      const fmt = ms => { const d = new Date(ms); return DOW[d.getUTCDay()] + " " + d.getUTCDate() + " " + MON[d.getUTCMonth()] + ", " + String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0"); };
+      out.push({ b, l, openAbs, closeAbs,
+        openTxt: fmt(depNaive - l.checkinOpensH * 3600000) + " " + l.tzName,
+        closeTxt: fmt(depNaive - (l.checkinClosesMin || 60) * 60000) + " " + l.tzName,
+        state: now < openAbs ? "future" : now < closeAbs ? "open" : "past" });
+    }));
+    const open = out.filter(r => r.state === "open");
+    const next = out.filter(r => r.state === "future").sort((a, b) => a.openAbs - b.openAbs)[0];
+    return next ? [...open, next] : open;
+  }
+  function untilTxt(ms) {
+    const h = Math.round((ms - Date.now()) / 3600000);
+    if (h < 1) return "in less than an hour";
+    if (h < 48) return "in " + h + " hour" + (h === 1 ? "" : "s");
+    const d = Math.round(h / 24);
+    return "in " + d + " days";
+  }
+  function remindersHtml() {
+    return checkinReminders().map(r => {
+      const route = r.l.from.name.replace(/ \(.*$/, "").replace(/ Tan Son Nhat| International Airport| Airport| Schiphol| Pudong/g, "") + " - " +
+        r.l.to.name.replace(/ \(.*$/, "").replace(/ Tan Son Nhat| International Airport| Airport| Schiphol| Pudong/g, "");
+      const text = r.state === "open"
+        ? `Check-in is open for <strong>${esc(r.l.number)}</strong> (${esc(route)}). It closes ${esc(r.closeTxt)}.`
+        : `Check-in for <strong>${esc(r.l.number)}</strong> (${esc(route)}) opens ${untilTxt(r.openAbs)}: ${esc(r.openTxt)}.`;
+      return `<a class="reminder ${r.state}" href="#bookings/${esc(r.b.id)}"><span class="reminder-dot"></span><span>${text}</span></a>`;
+    }).join("");
+  }
+
   /* ---------- documents widget ---------- */
   function docsBlock(owner, label) {
     return `<div class="docs" data-owner="${esc(owner)}">
@@ -216,6 +254,7 @@
     const label = st.phase === "before" ? `Starts in ${st.daysLeft} day${st.daysLeft === 1 ? "" : "s"}` :
       st.phase === "after" ? "Trip finished" : "Today";
     view.innerHTML = `
+      ${remindersHtml()}
       <section id="home-weather" class="card weather-card"></section>
       <section class="card">
         <h2>VND to EUR</h2>
