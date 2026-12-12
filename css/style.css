@@ -283,6 +283,7 @@ details.edit[open] > summary { margin-bottom: .3rem; }
 .scale-sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; margin: .4rem 0; font-size: .82rem; color: #D9C6C2; }
 .scale-sides div { background: var(--panel); border-radius: 10px; padding: .5rem .6rem; }
 .scale-sides b { color: var(--yellow); font-weight: 600; }
+.cam-ic { display: block; width: 84px; height: 42px; color: #e8ddd9; margin-bottom: .35rem; }
 .irises { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .2rem; text-align: center; margin: .2rem 0; }
 .iris svg { width: 100%; max-width: 36px; height: auto; display: block; margin: 0 auto .15rem; }
 .iris-blade { fill: #e8ddd9; }

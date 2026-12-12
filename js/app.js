@@ -508,15 +508,30 @@
     const r = 15 - i * 2; // hole radius shrinks as the f-number grows
     return `<div class="iris"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" class="iris-blade"/><circle cx="18" cy="18" r="${r}" class="iris-hole"/></svg><span>f/${f}</span></div>`;
   }
+  const CAM_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <filter id="cam-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>
+    <symbol id="cam-bird" viewBox="0 0 40 30"><g fill="currentColor">
+      <ellipse cx="18" cy="17" rx="8" ry="4.5" transform="rotate(-20 18 17)"/><circle cx="26" cy="11.5" r="3.2"/>
+      <path d="M28.5 10.5 L39 6.5 L29 12 Z"/><path d="M17 14 L9 1 L23 12 Z"/><path d="M11 19 L1 25 L4 19 L1 15 Z"/></g></symbol>
+    <symbol id="cam-ele" viewBox="0 0 40 30"><g fill="currentColor">
+      <ellipse cx="18" cy="15" rx="11" ry="8"/><circle cx="30" cy="11" r="6"/><ellipse cx="27.5" cy="12" rx="4" ry="5.5"/>
+      <path d="M34 13 C37 16 37 22 36 27 L33.5 27 C34 22 33.5 18 31.5 16 Z"/>
+      <rect x="9" y="19" width="4" height="9" rx="1"/><rect x="15" y="20" width="4" height="8" rx="1"/><rect x="21" y="20" width="4" height="8" rx="1"/><rect x="25.5" y="19" width="4" height="9" rx="1"/></g></symbol>
+  </defs></svg>`;
+  const camIcon = {
+    slow: `<svg class="cam-ic" viewBox="0 0 60 30"><g filter="url(#cam-blur)"><use href="#cam-bird" x="0" width="40" height="30" opacity=".25"/><use href="#cam-bird" x="7" width="40" height="30" opacity=".45"/><use href="#cam-bird" x="14" width="40" height="30" opacity=".8"/></g></svg>`,
+    fast: `<svg class="cam-ic" viewBox="0 0 60 30"><use href="#cam-bird" x="10" width="40" height="30"/></svg>`,
+    wide: `<svg class="cam-ic" viewBox="0 0 60 30"><g filter="url(#cam-blur)" opacity=".55"><use href="#cam-ele" x="36" y="9" width="20" height="15"/><use href="#cam-ele" x="25" y="6" width="26" height="19"/></g><use href="#cam-ele" x="0" y="0" width="40" height="30"/></svg>`,
+    narrow: `<svg class="cam-ic" viewBox="0 0 60 30"><use href="#cam-ele" x="0" y="11" width="18" height="13"/><use href="#cam-ele" x="13" y="7" width="24" height="18"/><use href="#cam-ele" x="27" y="2" width="33" height="25"/></svg>`
+  };
   function cameraHtml() {
-    const sides = (a, b) => `<div class="scale-sides"><div>${a}</div><div>${b}</div></div>`;
-    return `<details class="card camera" id="camera-card">
+    const sides = (a, b, ia, ib) => `<div class="scale-sides"><div>${ia ? camIcon[ia] : ""}${a}</div><div>${ib ? camIcon[ib] : ""}${b}</div></div>`;
+    return `${CAM_DEFS}<details class="card camera" id="camera-card">
       <summary><h2>Camera cheater</h2></summary>
-      <p class="muted small-text">Exposure = shutter speed (how long light comes in) + aperture (how much light comes in) + ISO (how sensitive the sensor is). Change one and the others have to balance it.</p>
 
       <div class="section-title">Shutter speed</div>
       ${scaleRow("s-shutter", "Slow", "Shutter speed / movement", "Fast", ['1"', "1/2", "1/4", "1/8", "1/15", "1/30", "1/60", "1/125", "1/250", "1/500", "1/1000", "1/2000"], 6)}
-      ${sides("<b>Slow:</b> more light, blurs movement, pair with a narrow aperture.", "<b>Fast:</b> less light, freezes movement, pair with a wide aperture.")}
+      ${sides("<b>Slow:</b> more light, blurs movement, pair with a narrow aperture.", "<b>Fast:</b> less light, freezes movement, pair with a wide aperture.", "slow", "fast")}
       <ul class="remarks">
         <li>Below 1/60 handheld, expect camera shake.</li>
         <li>500 on screen means 1/500 s. A quote mark means whole seconds: 2" = 2 seconds.</li>
@@ -526,15 +541,10 @@
       <div class="section-title">Aperture</div>
       <div class="scale s-aperture"><div class="scale-bar"><span>Wide</span><strong>Aperture / focus</strong><span>Narrow</span></div></div>
       <div class="irises">${["2.8", "4", "5.6", "8", "11", "16", "22"].map(iris).join("")}</div>
-      ${sides("<b>Wide (low f):</b> more light, faster shutter, shallow depth of field (blurry background).", "<b>Narrow (high f):</b> less light, slower shutter, deep depth of field (more in focus).")}
+      ${sides("<b>Wide (low f):</b> more light, faster shutter, shallow depth of field (blurry background).", "<b>Narrow (high f):</b> less light, slower shutter, deep depth of field (more in focus).", "wide", "narrow")}
       <ul class="remarks">
         <li>Higher f-number = smaller hole. The range you get depends on the lens.</li>
       </ul>
-
-      <div class="section-title">ISO</div>
-      ${scaleRow("s-iso", "Low", "ISO / sensitivity", "High", ["100", "200", "400", "800", "1600"], 2)}
-      ${sides("<b>Low:</b> bright conditions, least noise.", "<b>High:</b> dark conditions, more noise.")}
-      <ul class="remarks"><li>ISO 400 is a good start for an overcast day.</li></ul>
 
       <div class="section-title">Exposure compensation</div>
       ${scaleRow("s-ev", "Darker (-)", "Exposure compensation", "(+) Brighter", ["-3", "-2", "-1", "0", "+1", "+2", "+3"], 3)}
