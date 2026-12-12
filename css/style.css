@@ -250,6 +250,14 @@ details.edit[open] > summary { margin-bottom: .3rem; }
 .doc-list li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .45rem 0; font-size: .92rem; }
 .docs label.btn { margin-top: .5rem; display: inline-flex; color: var(--yellow); }
 
+/* to-do */
+.todos { list-style: none; padding: 0; margin: 0; }
+.todo { display: flex; align-items: center; gap: .7rem; padding: .55rem 0; border-bottom: .5px solid var(--line); }
+.todo-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.todo.done .todo-text { opacity: .45; text-decoration: line-through; }
+.todo-add { display: flex; gap: .5rem; margin-top: .7rem; }
+.todo-add input { flex: 1; }
+
 /* emergency */
 .numbers { list-style: none; padding: 0; margin: 0; }
 .numbers li { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .55rem 0; border-bottom: .5px solid var(--line); }

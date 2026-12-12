@@ -259,6 +259,16 @@ window.TRIP = {
     }
   ],
 
+  // starting items of the to-do list on the Helpers page (the list is edited on the device)
+  todos: [
+    "Withdraw euro",
+    "Arrange health insurance",
+    "Import google list with spots",
+    "Bodek camera rolls ask",
+    "Check nye gengin where to go",
+    "Revo activate premium account"
+  ],
+
   // title: "Travel to X" on travel days, otherwise the activity from the spreadsheet
   days: [
     { date: "2026-12-28", place: null, sleep: "Travel", title: "Travel to Shanghai", legs: ["mu230"] },

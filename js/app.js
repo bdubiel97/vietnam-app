@@ -470,9 +470,36 @@
     if (arg) setTimeout(() => { const el = document.getElementById("booking-" + arg); el && el.scrollIntoView({ block: "start" }); }, 50);
   };
 
-  pages.emergency = function () {
+  /* ----- to-do list (device-local) ----- */
+  function getTodos() {
+    let list = S.get("todos", null);
+    if (!Array.isArray(list)) list = (T.todos || []).map((text, i) => ({ id: "t" + i, text, done: false }));
+    return list;
+  }
+  function todosHtml() {
+    const list = getTodos();
+    const sorted = [...list.filter(t => !t.done), ...list.filter(t => t.done)];
+    return `<section class="card" id="todo-card">
+      <h2>To do</h2>
+      <ul class="todos">${sorted.length ? sorted.map(t => `<li class="todo ${t.done ? "done" : ""}">
+        <input type="checkbox" data-todo-done="${esc(t.id)}" ${t.done ? "checked" : ""} aria-label="Done">
+        <span class="todo-text">${esc(t.text)}</span>
+        <button class="icon-btn" data-todo-del="${esc(t.id)}" title="Remove">${ICON.x}</button></li>`).join("") : '<li class="muted">Nothing to do.</li>'}</ul>
+      <form class="todo-add" data-todo-add>
+        <input type="text" name="text" placeholder="New item" autocomplete="off">
+        <button class="btn small" type="submit">Add</button>
+      </form>
+    </section>`;
+  }
+  function refreshTodos() {
+    const card = document.getElementById("todo-card");
+    if (card) card.outerHTML = todosHtml();
+  }
+
+  pages.helpers = function () {
     const E = T.emergency;
     view.innerHTML = `
+      ${todosHtml()}
       <section class="card">
         <h2>Emergency numbers (Vietnam)</h2>
         <ul class="numbers">${E.numbers.map(n => `<li><span>${esc(n.label)}</span><a class="btn small" href="tel:${esc(n.value.replace(/\s/g, ""))}">${ICON.phone}${esc(n.value)}</a></li>`).join("")}</ul>
@@ -487,10 +514,10 @@
   };
 
   /* ---------- router ---------- */
-  const TITLES = { home: "Home", itinerary: "Itinerary", places: "Places", bookings: "Bookings", emergency: "Emergency" };
+  const TITLES = { home: "Home", itinerary: "Itinerary", places: "Places", bookings: "Bookings", helpers: "Helpers" };
   function route() {
     const [page, arg] = (location.hash.replace(/^#/, "") || "home").split("/");
-    const name = pages[page] ? page : "home";
+    const name = page === "emergency" ? "helpers" : (pages[page] ? page : "home");
     document.querySelectorAll(".tabbar a").forEach(a => a.classList.toggle("active", a.dataset.tab === name));
     document.getElementById("page-title").textContent = "VIETNAM BABBBY: " + TITLES[name];
     document.title = "VIETNAM BABBBY: " + TITLES[name];
@@ -534,6 +561,10 @@
       S.set("spots.order." + placeId, ids);
       refreshSpots(placeId); return;
     }
+    if (ds.todoDel) {
+      S.set("todos", getTodos().filter(t => t.id !== ds.todoDel));
+      refreshTodos(); return;
+    }
     if (ds.spotDel) {
       const li = t.closest(".spot");
       S.set("spots.custom", S.get("spots.custom", []).filter(s => s.id !== ds.spotDel));
@@ -570,6 +601,11 @@
       S.set("dayDone." + ds.dayDone, t.checked || undefined);
       t.closest(".tl-item").classList.toggle("done", t.checked); return;
     }
+    if (ds.todoDone) {
+      const checked = t.checked;
+      S.set("todos", getTodos().map(x => x.id === ds.todoDone ? { ...x, done: checked } : x));
+      refreshTodos(); return;
+    }
     if (ds.paid) { S.set("paid." + ds.paid, t.checked); route(); return; }
     if (ds.visit) {
       S.set("spots.state." + ds.visit + ".visited", t.checked || undefined);
@@ -604,6 +640,15 @@
 
   view.addEventListener("submit", e => {
     const f = e.target;
+    if ("todoAdd" in f.dataset) {
+      e.preventDefault();
+      const text = f.text.value.trim();
+      if (!text) return;
+      S.set("todos", [...getTodos(), { id: "t-" + uid(), text, done: false }]);
+      refreshTodos();
+      const inp = document.querySelector("#todo-card input[name=text]"); if (inp) inp.focus();
+      return;
+    }
     if (!f.dataset.addSpot) return;
     e.preventDefault();
     const url = f.url.value.trim();
