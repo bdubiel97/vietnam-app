@@ -496,10 +496,73 @@
     if (card) card.outerHTML = todosHtml();
   }
 
+
+  /* ----- camera cheat sheet ----- */
+  function scaleRow(cls, left, title, right, ticks, mid) {
+    return `<div class="scale ${cls}">
+      <div class="scale-bar"><span>${left}</span><strong>${title}</strong><span>${right}</span></div>
+      <div class="scale-ticks" style="grid-template-columns:repeat(${ticks.length},minmax(0,1fr))">${ticks.map((t, i) => `<span class="${i === mid ? "mid" : ""}">${t}</span>`).join("")}</div>
+    </div>`;
+  }
+  function iris(f, i) {
+    const r = 15 - i * 2; // hole radius shrinks as the f-number grows
+    return `<div class="iris"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" class="iris-blade"/><circle cx="18" cy="18" r="${r}" class="iris-hole"/></svg><span>f/${f}</span></div>`;
+  }
+  function cameraHtml() {
+    const sides = (a, b) => `<div class="scale-sides"><div>${a}</div><div>${b}</div></div>`;
+    return `<details class="card camera" id="camera-card">
+      <summary><h2>Camera cheater</h2></summary>
+      <p class="muted small-text">Exposure = shutter speed (how long light comes in) + aperture (how much light comes in) + ISO (how sensitive the sensor is). Change one and the others have to balance it.</p>
+
+      <div class="section-title">Shutter speed</div>
+      ${scaleRow("s-shutter", "Slow", "Shutter speed / movement", "Fast", ['1"', "1/2", "1/4", "1/8", "1/15", "1/30", "1/60", "1/125", "1/250", "1/500", "1/1000", "1/2000"], 6)}
+      ${sides("<b>Slow:</b> more light, blurs movement, pair with a narrow aperture.", "<b>Fast:</b> less light, freezes movement, pair with a wide aperture.")}
+      <ul class="remarks">
+        <li>Below 1/60 handheld, expect camera shake.</li>
+        <li>500 on screen means 1/500 s. A quote mark means whole seconds: 2" = 2 seconds.</li>
+        <li>Darker scene: slower shutter. Brighter scene: faster shutter.</li>
+      </ul>
+
+      <div class="section-title">Aperture</div>
+      <div class="scale s-aperture"><div class="scale-bar"><span>Wide</span><strong>Aperture / focus</strong><span>Narrow</span></div></div>
+      <div class="irises">${["2.8", "4", "5.6", "8", "11", "16", "22"].map(iris).join("")}</div>
+      ${sides("<b>Wide (low f):</b> more light, faster shutter, shallow depth of field (blurry background).", "<b>Narrow (high f):</b> less light, slower shutter, deep depth of field (more in focus).")}
+      <ul class="remarks">
+        <li>Higher f-number = smaller hole. The range you get depends on the lens.</li>
+      </ul>
+
+      <div class="section-title">ISO</div>
+      ${scaleRow("s-iso", "Low", "ISO / sensitivity", "High", ["100", "200", "400", "800", "1600"], 2)}
+      ${sides("<b>Low:</b> bright conditions, least noise.", "<b>High:</b> dark conditions, more noise.")}
+      <ul class="remarks"><li>ISO 400 is a good start for an overcast day.</li></ul>
+
+      <div class="section-title">Exposure compensation</div>
+      ${scaleRow("s-ev", "Darker (-)", "Exposure compensation", "(+) Brighter", ["-3", "-2", "-1", "0", "+1", "+2", "+3"], 3)}
+      ${sides("<b>Minus:</b> darker photo, keeps detail in highlights, loses it in shadows.", "<b>Plus:</b> brighter photo, keeps detail in shadows, loses it in highlights.")}
+      <ul class="remarks">
+        <li>Always set it back to 0 afterwards.</li>
+        <li>Some cameras show + on the left and - on the right.</li>
+      </ul>
+
+      <div class="section-title">Priority modes</div>
+      <div class="modes">
+        <div><span class="mode-key">S / Tv</span><b>Shutter priority</b><span>You pick the shutter speed, the camera picks the aperture. Use it to freeze or blur movement.</span></div>
+        <div><span class="mode-key">A / Av</span><b>Aperture priority</b><span>You pick the aperture, the camera picks the shutter speed. Use it to control background blur.</span></div>
+      </div>
+      <ol class="steps">
+        <li>Turn the mode dial (or the menu) to S/Tv or A/Av.</li>
+        <li>Half-press the shutter button to wake the camera.</li>
+        <li>Turn the control dial: one way faster / wider, the other way slower / narrower.</li>
+        <li>Watch the other value change: the camera keeps the exposure balanced.</li>
+      </ol>
+    </details>`;
+  }
+
   pages.helpers = function () {
     const E = T.emergency;
     view.innerHTML = `
       ${todosHtml()}
+      ${cameraHtml()}
       <section class="card">
         <h2>Emergency numbers (Vietnam)</h2>
         <ul class="numbers">${E.numbers.map(n => `<li><span>${esc(n.label)}</span><a class="btn small" href="tel:${esc(n.value.replace(/\s/g, ""))}">${ICON.phone}${esc(n.value)}</a></li>`).join("")}</ul>
