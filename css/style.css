@@ -297,6 +297,16 @@ details.edit[open] > summary { margin-bottom: .3rem; }
 .steps { margin: .6rem 0 0; padding-left: 1.2rem; font-size: .88rem; color: #D9C6C2; }
 .steps li { margin: .25rem 0; }
 
+.recipes { display: grid; gap: .6rem; }
+.recipe { background: var(--panel); border-radius: 12px; padding: .7rem .8rem; }
+.recipe-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .45rem; }
+.recipe-head b { font-weight: 600; }
+.recipe-head .mode-key { grid-row: auto; }
+.recipe-vals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; margin-bottom: .2rem; }
+.recipe-vals div { background: rgba(0, 0, 0, .22); border-radius: 9px; padding: .4rem .55rem; display: flex; flex-direction: column; }
+.recipe-vals span { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; }
+.recipe-vals strong { color: var(--yellow); font-size: .92rem; font-weight: 600; }
+
 /* emergency */
 .numbers { list-style: none; padding: 0; margin: 0; }
 .numbers li { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .55rem 0; border-bottom: .5px solid var(--line); }

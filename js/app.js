@@ -524,6 +524,16 @@
     wide: `<svg class="cam-ic" viewBox="0 0 60 30"><g filter="url(#cam-blur)" opacity=".55"><use href="#cam-ele" x="36" y="9" width="20" height="15"/><use href="#cam-ele" x="25" y="6" width="26" height="19"/></g><use href="#cam-ele" x="0" y="0" width="40" height="30"/></svg>`,
     narrow: `<svg class="cam-ic" viewBox="0 0 60 30"><use href="#cam-ele" x="0" y="11" width="18" height="13"/><use href="#cam-ele" x="13" y="7" width="24" height="18"/><use href="#cam-ele" x="27" y="2" width="33" height="25"/></svg>`
   };
+  const CAM_RECIPES = [
+    { title: "Landscape in good light", mode: "A / Av", ap: "f/8 - f/11", sh: "about 1/125 - 1/500",
+      tips: ["Narrow aperture keeps foreground and horizon sharp.", "Focus about a third into the scene.", "If the shutter drops below 1/60, steady the camera or open up to f/5.6."] },
+    { title: "Portrait with bokeh", mode: "A / Av", ap: "widest your lens has (f/2.8 or lower)", sh: "fast, 1/250 or quicker",
+      tips: ["Focus on the eyes.", "Put distance between the person and the background, and get close to the person: more blur.", "In bright sun the camera may run out of fast shutter speeds: move into shade or close to f/4 - f/5.6."] },
+    { title: "Night street with light trails (tripod)", mode: "S / Tv (or B / M)", ap: "f/8 - f/16", sh: '2" - 15" (long)',
+      tips: ["Tripod plus self-timer or cable release, so nothing moves the camera.", "Moving cars become light trails, buildings stay sharp.", "Longer shutter = longer trails. A narrower aperture lets you keep the shutter open longer.", "Film needs a bit more time on exposures over about 1 second (reciprocity), so go slightly longer than metered."] },
+    { title: "Street, sharp overall (day / evening)", mode: "A / Av", ap: "f/8 by day, f/5.6 in the evening", sh: "1/125 or faster (never below 1/60)",
+      tips: ["Middle aperture keeps most of the scene in focus.", "If the shutter shown drops below 1/60, open the aperture one step (f/5.6 to f/4).", "Faster than 1/250 freezes people walking."] }
+  ];
   function cameraHtml() {
     const sides = (a, b, ia, ib) => `<div class="scale-sides"><div>${ia ? camIcon[ia] : ""}${a}</div><div>${ib ? camIcon[ib] : ""}${b}</div></div>`;
     return `${CAM_DEFS}<details class="card camera" id="camera-card">
@@ -565,6 +575,14 @@
         <li>Turn the control dial: one way faster / wider, the other way slower / narrower.</li>
         <li>Watch the other value change: the camera keeps the exposure balanced.</li>
       </ol>
+
+      <div class="section-title">Examples</div>
+      <div class="recipes">${CAM_RECIPES.map(r => `<div class="recipe">
+        <div class="recipe-head"><b>${r.title}</b><span class="mode-key">${r.mode}</span></div>
+        <div class="recipe-vals"><div><span>Aperture</span><strong>${r.ap}</strong></div><div><span>Shutter</span><strong>${r.sh}</strong></div></div>
+        <ul class="remarks">${r.tips.map(t => `<li>${t}</li>`).join("")}</ul>
+      </div>`).join("")}</div>
+      <p class="muted small-text">Shutter speeds are a guide: the right one depends on the light and on your film's ISO. In priority modes the camera sets the other value for you.</p>
     </details>`;
   }
 
