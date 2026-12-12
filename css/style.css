@@ -174,6 +174,10 @@ details.edit[open] > summary { margin-bottom: .3rem; }
 .code .ic { color: var(--muted); width: 15px; height: 15px; }
 .remarks { margin: .4rem 0; padding-left: 1.1rem; font-size: .88rem; color: #D9C6C2; }
 .remarks li { margin: .2rem 0; }
+.checkin { background: rgba(227, 174, 74, .1); border-radius: 10px; padding: .6rem .8rem; margin: .6rem 0 .4rem; }
+.checkin-title { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; color: var(--amber); margin-bottom: .25rem; }
+.checkin ul { margin: 0; padding-left: 1.1rem; font-size: .88rem; color: #F1DDB0; }
+.checkin li { margin: .2rem 0; }
 
 /* itinerary */
 .progress-top { display: flex; justify-content: space-between; align-items: baseline; font-size: .95rem; margin-bottom: .55rem; }

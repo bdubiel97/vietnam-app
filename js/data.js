@@ -79,18 +79,38 @@ window.TRIP = {
         { id: "mu230", number: "MU230", dep: "2026-12-28T17:05", arr: "2026-12-29T11:30",
           from: { name: "Amsterdam Schiphol (AMS)", maps: "Amsterdam Airport Schiphol" },
           to: { name: "Shanghai Pudong (PVG) T1", maps: "Shanghai Pudong International Airport Terminal 1" },
-          remarks: ["Check-in closes 60 min before departure, gate closes 15 min before", "Airbus A332, meals: hot main meal, breakfast"] },
+          checkin: [
+            "Online check-in opens Sat 26 Dec 17:05 (Amsterdam time), 48h before departure, and closes 60 min before",
+            "Online: ceair.com or the China Eastern app (online check-in can be unavailable at some airports or for some flights; then use the counter)",
+            "Airport counter: opens about 3h before departure, closes 60 min before (Schiphol)"
+          ],
+          remarks: ["Boarding gate closes 15 min before departure", "Airbus A332, meals: hot main meal, breakfast"] },
         { id: "mu281", number: "MU281", dep: "2026-12-29T21:50", arr: "2026-12-30T01:10",
           from: { name: "Shanghai Pudong (PVG) T1", maps: "Shanghai Pudong International Airport Terminal 1" },
           to: { name: "Ho Chi Minh City Tan Son Nhat (SGN) T2", maps: "Tan Son Nhat International Airport Terminal 2" },
-          remarks: ["Transit in Shanghai: 10h20m", "Check-in at PVG T1 closes 50 min before departure, gate closes 20 min before", "No meals"] },
+          checkin: [
+            "Online check-in opens Sun 27 Dec 21:50 Shanghai time (14:50 Amsterdam time), 48h before departure, and closes 60 min before",
+            "Online: ceair.com or the China Eastern app (online check-in can be unavailable at some airports or for some flights; then use the counter)",
+            "Airport counter at PVG T1: opens about 3h before departure, closes 50 min before. On a through ticket, checking in at Schiphol usually covers this leg too"
+          ],
+          remarks: ["Transit in Shanghai: 10h20m", "Boarding gate closes 20 min before departure", "No meals"] },
         { id: "mu282", number: "MU282", dep: "2027-01-16T02:10", arr: "2027-01-16T07:10",
           from: { name: "Ho Chi Minh City Tan Son Nhat (SGN) T2", maps: "Tan Son Nhat International Airport Terminal 2" },
           to: { name: "Shanghai Pudong (PVG) T1", maps: "Shanghai Pudong International Airport Terminal 1" },
-          remarks: ["Early-morning departure: arrive at the airport in advance", "Check-in at SGN T2 closes 50 min before departure, gate closes 15 min before"] },
+          checkin: [
+            "Online check-in opens Thu 14 Jan 02:10 Vietnam time (the night of 13-14 Jan), 48h before departure, and closes 60 min before",
+            "Online: ceair.com or the China Eastern app (online check-in can be unavailable at some airports or for some flights; then use the counter)",
+            "Airport counter at SGN T2: opens about 3h before departure (around 23:10 on 15 Jan), closes 01:20"
+          ],
+          remarks: ["Early-morning departure: arrive at the airport in advance", "Boarding gate closes 15 min before departure"] },
         { id: "mu229", number: "MU229", dep: "2027-01-16T09:00", arr: "2027-01-16T14:30",
           from: { name: "Shanghai Pudong (PVG) T1", maps: "Shanghai Pudong International Airport Terminal 1" },
           to: { name: "Amsterdam Schiphol (AMS)", maps: "Amsterdam Airport Schiphol" },
+          checkin: [
+            "Online check-in opens Thu 14 Jan 09:00 Shanghai time, 48h before departure, and closes 60 min before",
+            "Online: ceair.com or the China Eastern app (online check-in can be unavailable at some airports or for some flights; then use the counter)",
+            "Airport counter at PVG T1: closes 50 min before. Checking in at SGN usually covers this leg too"
+          ],
           remarks: ["Transit in Shanghai: 1h50m", "Meals: hot main meal, hot light meal, refreshments"] }
       ]
     },
@@ -146,7 +166,6 @@ window.TRIP = {
       ],
       info: [
         "Economy Flex, 1 checked bag included. Operated by Vietnam Air Service",
-        "Online check-in 24h to 1h before departure (website/app)",
         "Total EUR 63.23 (paid)",
         "Contact centre: 1900 1100 (in Vietnam), +84 24 38320320 (abroad)"
       ],
@@ -154,6 +173,10 @@ window.TRIP = {
         { id: "vn8070", number: "VN8070", dep: "2027-01-08T11:40", arr: "2027-01-08T12:35",
           from: { name: "Can Tho International Airport (VCA)", maps: "Can Tho International Airport" },
           to: { name: "Con Dao Airport (VCS)", maps: "Con Dao Airport" },
+          checkin: [
+            "Online check-in opens Thu 7 Jan 11:40 and closes Fri 8 Jan 10:40 (24h to 1h before departure)",
+            "Online: Vietnam Airlines website or app, under Check in. Online check-in is only accepted for flights operated by Vietnam Airlines at certain airports; this flight is operated by Vietnam Air Service, so if it is refused, check in at the operator's counter at the airport"
+          ],
           remarks: ["Booking status: confirmed"] }
       ]
     },
@@ -166,7 +189,6 @@ window.TRIP = {
       ],
       info: [
         "Economy Flex, 1 checked bag included. Operated by Vietnam Air Service",
-        "Online check-in 24h to 1h before departure (website/app)",
         "Total EUR 62.90 (paid)",
         "Contact centre: 1900 1100 (in Vietnam), +84 24 38320320 (abroad)"
       ],
@@ -174,6 +196,10 @@ window.TRIP = {
         { id: "vn8062", number: "VN8062", dep: "2027-01-12T13:40", arr: "2027-01-12T14:45",
           from: { name: "Con Dao Airport (VCS)", maps: "Con Dao Airport" },
           to: { name: "Ho Chi Minh City Tan Son Nhat (SGN) T3", maps: "Tan Son Nhat International Airport Terminal 3" },
+          checkin: [
+            "Online check-in opens Mon 11 Jan 13:40 and closes Tue 12 Jan 12:40 (24h to 1h before departure)",
+            "Online: Vietnam Airlines website or app, under Check in. Online check-in is only accepted for flights operated by Vietnam Airlines at certain airports; this flight is operated by Vietnam Air Service, so if it is refused, check in at the operator's counter at the airport"
+          ],
           remarks: ["Booking status: confirmed", "Departure time per ticket is 13:40 (spreadsheet said 12:25)"] }
       ]
     },

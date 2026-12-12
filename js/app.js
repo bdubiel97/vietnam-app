@@ -163,6 +163,7 @@
           <a class="place-link" href="${mapsQ(leg.to.maps)}" target="_blank" rel="noopener">${ICON.pin}${esc(leg.to.name)}</a></div>
       </div>
       <div class="codes">${(booking.codes || []).map(c => codeChip(c.label, c.value)).join("")}</div>
+      ${leg.checkin && leg.checkin.length ? `<div class="checkin"><div class="checkin-title">Check-in</div><ul>${leg.checkin.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>` : ""}
       ${leg.remarks && leg.remarks.length ? `<ul class="remarks">${leg.remarks.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
     </div>`;
   }
