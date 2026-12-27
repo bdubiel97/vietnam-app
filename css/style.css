@@ -5,7 +5,9 @@
   --red: #C0201A;
   --brick: #8E0A0E;
   --blush: #F8EDEB;
-  --bg: #040202;
+  --bg: #FFFFFF;
+  --ink: #2B1412;        /* text that sits directly on the white page */
+  --ink-muted: #8A6F6A;
   --card: #271A18;
   --panel: #352421;
   --text: #F4EAE8;
@@ -16,10 +18,10 @@
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { -webkit-text-size-adjust: 100%; color-scheme: dark; }
+html { -webkit-text-size-adjust: 100%; color-scheme: light; }
 body {
   margin: 0; font: 17px/1.4 var(--font); letter-spacing: -.01em;
-  color: var(--text); background: var(--bg);
+  color: var(--ink); background: var(--bg);
   padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 8px);
 }
 a { color: var(--yellow); text-decoration: none; }
@@ -27,6 +29,7 @@ h2 { font-size: 1.15rem; font-weight: 700; margin: 0 0 .6rem; color: var(--yello
 .muted { color: var(--muted); }
 .small-text { font-size: .8rem; font-weight: 400; }
 .pad { padding: 0 1rem; }
+.view > .muted, .view > p.muted { color: var(--ink-muted); }
 
 /* navigation bar (translucent, blurred) */
 .topbar {
@@ -46,7 +49,7 @@ h2 { font-size: 1.15rem; font-weight: 700; margin: 0 0 .6rem; color: var(--yello
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
   display: flex;
-  background: rgba(22, 14, 13, .82);
+  background: rgba(30, 18, 16, .9);
   -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
   border-top: .5px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
@@ -63,12 +66,12 @@ h2 { font-size: 1.15rem; font-weight: 700; margin: 0 0 .6rem; color: var(--yello
 .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* grouped inset cards */
-.card { background: var(--card); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; border: .5px solid rgba(255, 255, 255, .07); box-shadow: 0 2px 10px rgba(0, 0, 0, .5); }
+.card { color: var(--text); background: var(--card); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; border: .5px solid rgba(255, 255, 255, .07); box-shadow: 0 3px 12px rgba(60, 10, 8, .18); }
 details > summary { list-style: none; cursor: pointer; }
 details > summary::-webkit-details-marker { display: none; }
 .eyebrow { font-size: .78rem; font-weight: 600; color: var(--amber); margin-bottom: .15rem; }
 .section-title { font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); margin: 1.2rem 0 .45rem; }
-.group-title { margin: 1.4rem 1rem .5rem; color: var(--muted); font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; }
+.group-title { margin: 1.4rem 1rem .5rem; color: var(--ink-muted); font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; }
 
 /* list rows */
 .kv { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: .5px solid var(--line); font-size: .95rem; }
@@ -114,11 +117,11 @@ input[type="checkbox"]:checked { background: var(--amber); border-color: var(--a
 input[type="checkbox"]:checked::after { border-color: #2a1505; }
 
 /* check-in reminders */
-.reminder { display: flex; gap: .65rem; align-items: flex-start; background: rgba(227, 174, 74, .14); color: #F1DDB0;
+.reminder { display: flex; gap: .65rem; align-items: flex-start; background: #3A2A10; color: #F1DDB0; box-shadow: 0 3px 12px rgba(60, 10, 8, .18);
   border-radius: 12px; padding: .7rem .9rem; margin-bottom: .6rem; font-size: .92rem; line-height: 1.35; }
 .reminder strong { color: var(--yellow); }
 .reminder-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); flex: none; margin-top: .4rem; }
-.reminder.open { background: rgba(192, 32, 26, .28); color: #F8DAD5; }
+.reminder.open { background: #5C1210; color: #F8DAD5; }
 .reminder.open .reminder-dot { background: #FF6B5B; }
 .reminder + #home-weather { margin-top: .4rem; }
 
@@ -194,7 +197,7 @@ details.edit[open] > summary { margin-bottom: .3rem; }
 .progress div { height: 100%; background: linear-gradient(90deg, var(--amber), var(--red)); border-radius: 99px; }
 .timeline { list-style: none; margin: 0; padding: 0; }
 .tl-item { position: relative; margin: 0 0 .55rem; }
-.tl-item > details { background: var(--card); border-radius: var(--radius); overflow: hidden; border: .5px solid rgba(255, 255, 255, .07); box-shadow: 0 2px 10px rgba(0, 0, 0, .5); }
+.tl-item > details { color: var(--text); background: var(--card); border-radius: var(--radius); overflow: hidden; border: 0; box-shadow: 0 3px 12px rgba(60, 10, 8, .18); }
 .tl-item > details > summary { display: flex; align-items: center; gap: .7rem; padding: .8rem 3.2rem .8rem 1rem; min-height: 60px; }
 .tl-item > details > summary::after {
   content: ""; position: absolute; right: 3.1rem; top: 1.55rem; width: 8px; height: 8px;
