@@ -339,7 +339,7 @@
       if (where === placeId) fromData.push({ ...s, custom: false });
     });
     const custom = S.get("spots.custom", []).filter(s => s.placeId === placeId).map(s => ({ ...s, custom: true }));
-    let list = [...fromData, ...custom];
+    let list = [...fromData, ...custom].map(s => ({ ...s, tag: S.get("spots.state." + s.id + ".tag", s.tag || "Misc") }));
     const order = S.get("spots.order." + placeId, []);
     list.sort((a, b) => {
       const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
@@ -358,6 +358,7 @@
         <div class="spot-top">
           <a href="${esc(href)}" target="_blank" rel="noopener" class="spot-name">${esc(s.name)}</a>
           <div class="spot-side">
+            <label class="tag tag-pick ${tagClass(s.tag || "Misc")}">${esc(s.tag || "Misc")}<select data-retag="${esc(s.id)}" aria-label="Change label">${TAG_ORDER.map(t => `<option ${t === (s.tag || "Misc") ? "selected" : ""}>${t}</option>`).join("")}</select></label>
             <input type="checkbox" data-visit="${esc(s.id)}" ${visited ? "checked" : ""} aria-label="Visited">
           </div>
         </div>
@@ -727,6 +728,14 @@
       refreshTodos(); return;
     }
     if (ds.paid) { S.set("paid." + ds.paid, t.checked); route(); return; }
+    if (ds.retag) {
+      S.set("spots.state." + ds.retag + ".tag", t.value);
+      const placeId = t.closest(".spot").dataset.place;
+      openSpotGroups.add(placeId + "|" + t.value);
+      refreshSpots(placeId);
+      toast("Moved to " + t.value);
+      return;
+    }
     if (ds.visit) {
       S.set("spots.state." + ds.visit + ".visited", t.checked || undefined);
       refreshSpots(t.closest(".spot").dataset.place); return;
