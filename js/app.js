@@ -369,15 +369,20 @@
         </div>
       </div></li>`;
   }
+  const openSpotLists = new Set(); // which spot lists are expanded (kept while the app is open)
   function spotsSection(placeId) {
     const list = allSpots(placeId);
-    return `<div class="section-title">Spots <span class="muted small-text">(swipe left to send to the bottom)</span></div>
+    const visited = list.filter(s => S.get("spots.state." + s.id + ".visited", false)).length;
+    return `<details class="spots-fold" data-spots-fold="${placeId}" ${openSpotLists.has(placeId) ? "open" : ""}>
+      <summary><span class="section-title">Spots</span><span class="muted small-text">${list.length}${visited ? `, ${visited} visited` : ""}</span></summary>
+      <p class="muted small-text spots-hint">Tick the circle when you've been there: the spot greys out and moves to the bottom. Swipe left to send a spot to the bottom.</p>
       <ul class="spots" data-spots="${placeId}">${list.length ? list.map(s => spotHtml(s, placeId)).join("") : '<li class="muted">No spots yet.</li>'}</ul>
       <form class="add-spot" data-add-spot="${placeId}">
         <input type="text" name="name" placeholder="Name">
         <input type="url" name="url" placeholder="Google Maps link (optional)">
         <button class="btn small" type="submit">Add spot</button>
-      </form>`;
+      </form>
+    </details>`;
   }
   function nameFromMapsUrl(u) {
     const m = /\/place\/([^/@?]+)/.exec(u);
@@ -728,6 +733,13 @@
       t.value = ""; return;
     }
   });
+
+  view.addEventListener("toggle", e => {
+    const d = e.target;
+    if (d.dataset && d.dataset.spotsFold) {
+      if (d.open) openSpotLists.add(d.dataset.spotsFold); else openSpotLists.delete(d.dataset.spotsFold);
+    }
+  }, true);
 
   let noteTimer;
   view.addEventListener("input", e => {

@@ -242,6 +242,12 @@ details.edit[open] > summary { margin-bottom: .3rem; }
 .spot-tools select { width: auto; flex: 1; padding: .35rem 1.8rem .35rem .6rem; font-size: .85rem; }
 .spot.visited .spot-main { opacity: .45; }
 .spot.visited .spot-name { text-decoration: line-through; }
+.spots-fold { margin-top: .4rem; }
+.spots-fold > summary { display: flex; align-items: center; gap: .5rem; min-height: 44px; border-top: .5px solid var(--line); border-bottom: .5px solid var(--line); }
+.spots-fold > summary .section-title { margin: 0; }
+.spots-fold > summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border: solid #6d5a56; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .2s; }
+.spots-fold[open] > summary::after { transform: rotate(45deg); }
+.spots-hint { margin: .5rem 0 .2rem; }
 .add-spot { display: grid; gap: .45rem; margin-top: .7rem; }
 .add-spot .btn { justify-self: start; }
 .links li { padding: .6rem 0; border-bottom: .5px solid var(--line); }
