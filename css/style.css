@@ -5,9 +5,9 @@
   --red: #C0201A;
   --brick: #8E0A0E;
   --blush: #F8EDEB;
-  --bg: #0E0807;
-  --card: #1D1312;
-  --panel: #2A1C1A;
+  --bg: #040202;
+  --card: #271A18;
+  --panel: #352421;
   --text: #F4EAE8;
   --muted: #A8918C;
   --line: rgba(255, 255, 255, .09);
@@ -63,7 +63,7 @@ h2 { font-size: 1.15rem; font-weight: 700; margin: 0 0 .6rem; color: var(--yello
 .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* grouped inset cards */
-.card { background: var(--card); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; }
+.card { background: var(--card); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; border: .5px solid rgba(255, 255, 255, .07); box-shadow: 0 2px 10px rgba(0, 0, 0, .5); }
 details > summary { list-style: none; cursor: pointer; }
 details > summary::-webkit-details-marker { display: none; }
 .eyebrow { font-size: .78rem; font-weight: 600; color: var(--amber); margin-bottom: .15rem; }
@@ -194,7 +194,7 @@ details.edit[open] > summary { margin-bottom: .3rem; }
 .progress div { height: 100%; background: linear-gradient(90deg, var(--amber), var(--red)); border-radius: 99px; }
 .timeline { list-style: none; margin: 0; padding: 0; }
 .tl-item { position: relative; margin: 0 0 .55rem; }
-.tl-item > details { background: var(--card); border-radius: var(--radius); overflow: hidden; }
+.tl-item > details { background: var(--card); border-radius: var(--radius); overflow: hidden; border: .5px solid rgba(255, 255, 255, .07); box-shadow: 0 2px 10px rgba(0, 0, 0, .5); }
 .tl-item > details > summary { display: flex; align-items: center; gap: .7rem; padding: .8rem 3.2rem .8rem 1rem; min-height: 60px; }
 .tl-item > details > summary::after {
   content: ""; position: absolute; right: 3.1rem; top: 1.55rem; width: 8px; height: 8px;
