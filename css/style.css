@@ -223,11 +223,19 @@ details.edit[open] > summary { margin-bottom: .3rem; }
 .maps-btn .ic { width: 20px; height: 20px; }
 .booking-link { display: flex; align-items: center; gap: .45rem; padding: .6rem 0; font-size: .95rem; border-bottom: .5px solid var(--line); }
 .spots, .links, .doc-list { list-style: none; padding: 0; margin: 0; }
-.spot { display: flex; gap: .7rem; padding: .7rem 0; border-bottom: .5px solid var(--line); background: var(--card); transition: transform .15s; }
+.spot { display: flex; gap: .7rem; padding: .7rem 0; border-bottom: .5px solid var(--line); background: var(--card); transition: transform .15s;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; position: relative; }
+.spot a { -webkit-touch-callout: none; }
+.spot input[type="text"] { -webkit-user-select: text; user-select: text; }
+.spot.shiftable { transition: transform .18s ease; }
+.spot.dragging { z-index: 5; transition: none; background: var(--panel); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .55); padding-left: .6rem; padding-right: .6rem; margin: 0 -.6rem; }
+.spot-side { display: flex; align-items: center; gap: .55rem; flex: none; }
+.spot-bottom { display: flex; gap: .4rem; align-items: center; margin-top: .35rem; }
+.spot-bottom .spot-comment { margin-top: 0; flex: 1; }
 .spot-main { flex: 1; min-width: 0; }
 .spot-name { font-weight: 600; }
-.spot-top { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
-.tag { flex: none; font-size: .7rem; font-weight: 600; padding: .12rem .5rem; border-radius: 99px; white-space: nowrap; margin-top: .15rem;
+.spot-top { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
+.tag { flex: none; font-size: .7rem; font-weight: 600; padding: .12rem .5rem; border-radius: 99px; white-space: nowrap;
   background: rgba(255, 255, 255, .08); color: var(--muted); }
 .tag-vinyl-shop { background: rgba(155, 140, 230, .2); color: #CBC3F5; }
 .tag-bar { background: rgba(192, 32, 26, .28); color: #F6C2BC; }
@@ -241,7 +249,6 @@ details.edit[open] > summary { margin-bottom: .3rem; }
 .spot-tools { display: flex; gap: .4rem; margin-top: .45rem; align-items: center; }
 .spot-tools select { width: auto; flex: 1; padding: .35rem 1.8rem .35rem .6rem; font-size: .85rem; }
 .spot.visited .spot-main { opacity: .45; }
-.spot.visited .spot-name { text-decoration: line-through; }
 .spots-fold { margin-top: .4rem; }
 .spots-fold > summary { display: flex; align-items: center; gap: .5rem; min-height: 44px; border-top: .5px solid var(--line); border-bottom: .5px solid var(--line); }
 .spots-fold > summary .section-title { margin: 0; }

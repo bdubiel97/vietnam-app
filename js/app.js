@@ -353,18 +353,18 @@
     const href = s.url || mapsQ(s.name + (place && place.maps ? ", " + place.maps : ""));
     const visited = S.get("spots.state." + s.id + ".visited", false);
     const comment = S.get("spots.state." + s.id + ".comment", "");
-    const moveOpts = [...T.places.map(p => [p.id, p.short]), ["unassigned", "Unassigned"]]
-      .map(([id, n]) => `<option value="${id}" ${id === placeId ? "selected" : ""}>${esc(n)}</option>`).join("");
     return `<li class="spot ${visited ? "visited" : ""}" data-spot="${esc(s.id)}" data-place="${esc(placeId)}">
-      <input type="checkbox" data-visit="${esc(s.id)}" ${visited ? "checked" : ""} aria-label="Visited">
       <div class="spot-main">
-        <div class="spot-top"><a href="${esc(href)}" target="_blank" rel="noopener" class="spot-name">${esc(s.name)}</a>${s.tag ? `<span class="tag tag-${esc(s.tag.toLowerCase().replace(/\s+/g, "-"))}">${esc(s.tag)}</span>` : ""}</div>
+        <div class="spot-top">
+          <a href="${esc(href)}" target="_blank" rel="noopener" class="spot-name">${esc(s.name)}</a>
+          <div class="spot-side">
+            ${s.tag ? `<span class="tag tag-${esc(s.tag.toLowerCase().replace(/\s+/g, "-"))}">${esc(s.tag)}</span>` : ""}
+            <input type="checkbox" data-visit="${esc(s.id)}" ${visited ? "checked" : ""} aria-label="Visited">
+          </div>
+        </div>
         ${s.desc ? `<div class="spot-desc">${esc(s.desc)}</div>` : ""}
-        <input type="text" class="spot-comment" data-comment="${esc(s.id)}" value="${esc(comment)}" placeholder="My comment">
-        <div class="spot-tools">
-          <button class="icon-btn" data-move="up" title="Move up">${ICON.up}</button>
-          <button class="icon-btn" data-move="down" title="Move down">${ICON.down}</button>
-          <select data-reassign="${esc(s.id)}" data-custom="${s.custom ? 1 : 0}" aria-label="Move to place">${moveOpts}</select>
+        <div class="spot-bottom">
+          <input type="text" class="spot-comment" data-comment="${esc(s.id)}" value="${esc(comment)}" placeholder="My comment">
           ${s.custom ? `<button class="icon-btn" data-spot-del="${esc(s.id)}" title="Remove">${ICON.x}</button>` : ""}
         </div>
       </div></li>`;
@@ -375,7 +375,7 @@
     const visited = list.filter(s => S.get("spots.state." + s.id + ".visited", false)).length;
     return `<details class="spots-fold" data-spots-fold="${placeId}" ${openSpotLists.has(placeId) ? "open" : ""}>
       <summary><span class="section-title">Spots</span><span class="muted small-text">${list.length}${visited ? `, ${visited} visited` : ""}</span></summary>
-      <p class="muted small-text spots-hint">Tick the circle when you've been there: the spot greys out and moves to the bottom. Swipe left to send a spot to the bottom.</p>
+      <p class="muted small-text spots-hint">Tick the circle when you've been there: the spot greys out and moves to the bottom. Press and hold a spot, then drag it to reorder. Swipe left to send it to the bottom.</p>
       <ul class="spots" data-spots="${placeId}">${list.length ? list.map(s => spotHtml(s, placeId)).join("") : '<li class="muted">No spots yet.</li>'}</ul>
       <form class="add-spot" data-add-spot="${placeId}">
         <input type="text" name="name" placeholder="Name">
@@ -774,32 +774,100 @@
     toast("Spot added");
   });
 
-  // swipe left on a spot: send it to the bottom of the list
-  let sx = 0, sy = 0, sEl = null;
-  view.addEventListener("touchstart", e => {
+  // spots: press and hold to drag and reorder (like iOS Weather), swipe left to send to the bottom
+  const HOLD_MS = 350;
+  let g = null;           // current gesture
+  let suppressClick = false;
+  const point = e => e.touches ? e.touches[0] : (e.changedTouches ? e.changedTouches[0] : e);
+
+  function gestureStart(e) {
     const li = e.target.closest(".spot");
-    if (!li || e.target.closest("input, select, button")) { sEl = null; return; }
-    sEl = li; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
-  }, { passive: true });
-  view.addEventListener("touchmove", e => {
-    if (!sEl) return;
-    const dx = e.touches[0].clientX - sx;
-    if (dx < 0 && Math.abs(e.touches[0].clientY - sy) < 30) sEl.style.transform = `translateX(${Math.max(dx, -120)}px)`;
-  }, { passive: true });
-  view.addEventListener("touchend", e => {
-    if (!sEl) return;
-    const li = sEl; sEl = null;
-    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-    li.style.transform = "";
-    if (dx < -80 && Math.abs(dy) < 40) {
-      const placeId = li.dataset.place;
-      const ids = allSpots(placeId).map(s => s.id).filter(id => id !== li.dataset.spot);
-      ids.push(li.dataset.spot);
+    if (!li || e.target.closest("input, select, button, textarea")) return;
+    if (e.type === "mousedown" && e.button !== 0) return;
+    const p = point(e);
+    g = { li, x0: p.clientX, y0: p.clientY, y: p.clientY, mode: "wait", touch: !!e.touches };
+    g.timer = setTimeout(() => startDrag(), HOLD_MS);
+  }
+  function startDrag() {
+    if (!g || g.mode !== "wait") return;
+    const ul = g.li.parentElement;
+    const items = [...ul.querySelectorAll(":scope > .spot")];
+    g.mode = "drag";
+    g.items = items;
+    g.idx = items.indexOf(g.li);
+    g.rects = items.map(el => el.getBoundingClientRect());
+    g.h = g.rects[g.idx].height;
+    g.newIdx = g.idx;
+    g.li.classList.add("dragging");
+    items.forEach(el => { if (el !== g.li) el.classList.add("shiftable"); });
+    if (navigator.vibrate) navigator.vibrate(10);
+  }
+  function gestureMove(e) {
+    if (!g) return;
+    const p = point(e);
+    const dx = p.clientX - g.x0, dy = p.clientY - g.y0;
+    if (g.mode === "wait") {
+      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+        clearTimeout(g.timer);
+        g.mode = (g.touch && dx < 0 && Math.abs(dx) > Math.abs(dy)) ? "swipe" : "none";
+      }
+      if (g.mode === "none") { g = null; return; }
+    }
+    if (g.mode === "swipe") {
+      g.li.style.transform = `translateX(${Math.max(dx, -120)}px)`;
+      return;
+    }
+    if (g.mode === "drag") {
+      if (e.cancelable) e.preventDefault();       // stop the page scrolling while dragging
+      g.li.style.transform = `translateY(${dy}px) scale(1.02)`;
+      const mid = g.rects[g.idx].top + g.h / 2 + dy;
+      let newIdx = g.idx;
+      g.items.forEach((el, i) => {
+        if (i === g.idx) return;
+        const r = g.rects[i], c = r.top + r.height / 2;
+        let shift = 0;
+        if (i < g.idx && mid < c) { shift = g.h; newIdx = Math.min(newIdx, i); }
+        if (i > g.idx && mid > c) { shift = -g.h; newIdx = Math.max(newIdx, i); }
+        el.style.transform = shift ? `translateY(${shift}px)` : "";
+      });
+      g.newIdx = newIdx;
+    }
+  }
+  function gestureEnd(e) {
+    if (!g) return;
+    clearTimeout(g.timer);
+    const cur = g; g = null;
+    const placeId = cur.li.dataset.place;
+    if (cur.mode === "swipe") {
+      const p = point(e);
+      cur.li.style.transform = "";
+      if (p.clientX - cur.x0 < -80) {
+        const ids = allSpots(placeId).map(s => s.id).filter(id => id !== cur.li.dataset.spot);
+        ids.push(cur.li.dataset.spot);
+        S.set("spots.order." + placeId, ids);
+        refreshSpots(placeId);
+        toast("Moved to the bottom");
+      }
+      return;
+    }
+    if (cur.mode === "drag") {
+      suppressClick = true; setTimeout(() => { suppressClick = false; }, 400);
+      const ids = cur.items.map(el => el.dataset.spot);
+      const [moved] = ids.splice(cur.idx, 1);
+      ids.splice(cur.newIdx, 0, moved);
       S.set("spots.order." + placeId, ids);
       refreshSpots(placeId);
-      toast("Moved to the bottom");
     }
-  });
+  }
+  view.addEventListener("touchstart", gestureStart, { passive: true });
+  view.addEventListener("touchmove", gestureMove, { passive: false });
+  view.addEventListener("touchend", gestureEnd);
+  view.addEventListener("touchcancel", gestureEnd);
+  view.addEventListener("mousedown", gestureStart);
+  window.addEventListener("mousemove", gestureMove);
+  window.addEventListener("mouseup", gestureEnd);
+  view.addEventListener("click", e => { if (suppressClick) { e.preventDefault(); e.stopPropagation(); } }, true);
+  view.addEventListener("contextmenu", e => { if (e.target.closest(".spot")) e.preventDefault(); });
 
   /* ---------- offline badge + service worker ---------- */
   const badge = document.getElementById("offline-badge");
