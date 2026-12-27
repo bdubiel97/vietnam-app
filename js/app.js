@@ -358,7 +358,6 @@
         <div class="spot-top">
           <a href="${esc(href)}" target="_blank" rel="noopener" class="spot-name">${esc(s.name)}</a>
           <div class="spot-side">
-            ${s.tag ? `<span class="tag tag-${esc(s.tag.toLowerCase().replace(/\s+/g, "-"))}">${esc(s.tag)}</span>` : ""}
             <input type="checkbox" data-visit="${esc(s.id)}" ${visited ? "checked" : ""} aria-label="Visited">
           </div>
         </div>
@@ -370,13 +369,28 @@
       </div></li>`;
   }
   const openSpotLists = new Set(); // which spot lists are expanded (kept while the app is open)
+  const openSpotGroups = new Set();
+  const TAG_ORDER = ["Vinyl shop", "Bar", "Party", "Food", "Coffee", "Wellness", "Nature Spot", "Misc"];
+  const tagClass = t => "tag-" + t.toLowerCase().replace(/\s+/g, "-");
+  function spotGroups(list) {
+    const m = new Map();
+    list.forEach(s => { const t = s.tag || "Misc"; if (!m.has(t)) m.set(t, []); m.get(t).push(s); });
+    return [...m.entries()].sort((a, b) => TAG_ORDER.indexOf(a[0]) - TAG_ORDER.indexOf(b[0]));
+  }
   function spotsSection(placeId) {
     const list = allSpots(placeId);
     const visited = list.filter(s => S.get("spots.state." + s.id + ".visited", false)).length;
     return `<details class="spots-fold" data-spots-fold="${placeId}" ${openSpotLists.has(placeId) ? "open" : ""}>
       <summary><span class="section-title">Spots</span><span class="muted small-text">${list.length}${visited ? `, ${visited} visited` : ""}</span></summary>
       <p class="muted small-text spots-hint">Tick the circle when you've been there: the spot greys out and moves to the bottom. Press and hold a spot, then drag it to reorder. Swipe left to send it to the bottom.</p>
-      <ul class="spots" data-spots="${placeId}">${list.length ? list.map(s => spotHtml(s, placeId)).join("") : '<li class="muted">No spots yet.</li>'}</ul>
+      ${list.length ? spotGroups(list).map(([tag, items]) => {
+        const key = placeId + "|" + tag;
+        const seen = items.filter(s => S.get("spots.state." + s.id + ".visited", false)).length;
+        return `<details class="tag-fold" data-tag-fold="${esc(key)}" ${openSpotGroups.has(key) ? "open" : ""}>
+          <summary><span class="tag ${tagClass(tag)}">${esc(tag)}</span><span class="muted small-text">${items.length}${seen ? `, ${seen} visited` : ""}</span></summary>
+          <ul class="spots" data-spots="${placeId}">${items.map(s => spotHtml(s, placeId)).join("")}</ul>
+        </details>`;
+      }).join("") : '<p class="muted">No spots yet.</p>'}
       <form class="add-spot" data-add-spot="${placeId}">
         <input type="text" name="name" placeholder="Name">
         <input type="url" name="url" placeholder="Google Maps link (optional)">
@@ -736,6 +750,9 @@
 
   view.addEventListener("toggle", e => {
     const d = e.target;
+    if (d.dataset && d.dataset.tagFold) {
+      if (d.open) openSpotGroups.add(d.dataset.tagFold); else openSpotGroups.delete(d.dataset.tagFold);
+    }
     if (d.dataset && d.dataset.spotsFold) {
       if (d.open) openSpotLists.add(d.dataset.spotsFold); else openSpotLists.delete(d.dataset.spotsFold);
     }
@@ -852,10 +869,13 @@
     }
     if (cur.mode === "drag") {
       suppressClick = true; setTimeout(() => { suppressClick = false; }, 400);
-      const ids = cur.items.map(el => el.dataset.spot);
-      const [moved] = ids.splice(cur.idx, 1);
-      ids.splice(cur.newIdx, 0, moved);
-      S.set("spots.order." + placeId, ids);
+      const group = cur.items.map(el => el.dataset.spot);
+      const [moved] = group.splice(cur.idx, 1);
+      group.splice(cur.newIdx, 0, moved);
+      // write the group's new order back into the place's full order
+      const full = allSpots(placeId).map(x => x.id), inGroup = new Set(group);
+      let k = 0;
+      S.set("spots.order." + placeId, full.map(id => inGroup.has(id) ? group[k++] : id));
       refreshSpots(placeId);
     }
   }

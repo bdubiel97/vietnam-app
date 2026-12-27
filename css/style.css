@@ -258,6 +258,13 @@ details.edit[open] > summary { margin-bottom: .3rem; }
 .spots-fold > summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border: solid #6d5a56; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .2s; }
 .spots-fold[open] > summary::after { transform: rotate(45deg); }
 .spots-hint { margin: .5rem 0 .2rem; }
+.tag-fold { border-bottom: .5px solid var(--line); }
+.tag-fold > summary { display: flex; align-items: center; gap: .55rem; min-height: 44px; }
+.tag-fold > summary::after { content: ""; margin-left: auto; width: 7px; height: 7px; border: solid #6d5a56; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .2s; }
+.tag-fold[open] > summary::after { transform: rotate(45deg); }
+.tag-fold .spots { padding-left: .2rem; }
+.tag-fold .spot:last-child { border-bottom: 0; }
+a:focus:not(:focus-visible), summary:focus:not(:focus-visible) { outline: none; }
 .add-spot { display: grid; gap: .45rem; margin-top: .7rem; }
 .add-spot .btn { justify-self: start; }
 .links li { padding: .6rem 0; border-bottom: .5px solid var(--line); }
