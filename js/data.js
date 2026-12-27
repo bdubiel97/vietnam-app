@@ -368,11 +368,41 @@ window.TRIP = {
       { label: "Fire", value: "114" },
       { label: "Ambulance", value: "115" },
       { label: "Search and rescue", value: "112" },
+      { label: "Insurance assistance WARTA, 24/7", value: "+48 502 308 308" },
       { label: "China Eastern, global hotline 24/7", value: "+86 21 2069 5530" },
       { label: "China Eastern, from within China", value: "95530" },
       { label: "Vietnam Airlines contact centre", value: "1900 1100" },
       { label: "Booking.com 24/7", value: "+48 22 306 0855" }
     ],
-    insurance: null // to be added when the document is uploaded
+    // From policy WARTA TRAVEL 920073440617 and the general terms C0517 (no personal data here)
+    insurance: {
+      insurer: "WARTA TRAVEL (TUiR WARTA S.A.)",
+      policy: "920073440617",
+      valid: "27 Dec 2026 00:00 - 16 Jan 2027 23:59 (Polish time)",
+      zone: "World excluding USA, destination Vietnam",
+      phone: "+48 502 308 308",
+      phoneNote: "24/7, choose \"pomoc assistance\"",
+      coverage: [
+        ["Medical costs", "2,000,000 PLN"],
+        ["Assistance (transport, repatriation, search and rescue)", "per terms"],
+        ["Personal accident", "100,000 PLN"],
+        ["Third-party liability", "500,000 PLN"],
+        ["Travel luggage", "5,000 PLN"],
+        ["Continued accident treatment in Poland", "10,000 PLN"]
+      ],
+      steps: [
+        "Call the assistance line as soon as possible, at the latest within 7 days. Give your name, policy number, where you are, a phone number and what happened.",
+        "If you pay a doctor or pharmacy yourself, keep the bills, payment proof and the medical report with the diagnosis. Only medicines prescribed by a doctor are refunded.",
+        "Luggage damaged by an airline: don't leave the arrivals area. Go to Lost & Found and fill in a Property Irregularity Report (PIR), with photos of the damage.",
+        "Theft or robbery: report it to the local police right away and get a written confirmation listing what was taken.",
+        "Flight delay or lost luggage (5 hours or more): get written confirmation from the airline and keep receipts for essentials."
+      ],
+      notCovered: "Not covered: anything under the influence of drugs, driving without the licence required locally (e.g. a scooter without a valid licence), professional or extreme sports unless added, chronic illness costs, preventive or cosmetic dental care.",
+      links: [
+        ["Book a doctor online / internet call", "https://wartatravel.eap.pl/"],
+        ["Report a claim online (Moja Warta)", "https://www.warta.pl/mojawarta"],
+        ["General terms WARTA Travel C0517 (PDF, Polish)", "docs/OWU_WARTA_Travel_C0517.pdf"]
+      ]
+    }
   }
 };

@@ -1,9 +1,9 @@
 /* Offline support: app files are cached; bump VERSION on every release so phones pick up changes. */
-const VERSION = "v19";
+const VERSION = "v20";
 const CACHE = "trip-" + VERSION;
 const FILES = [
   "./", "index.html", "css/style.css", "js/data.js", "js/store.js", "js/app.js",
-  "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"
+  "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "docs/OWU_WARTA_Travel_C0517.pdf"
 ];
 
 self.addEventListener("install", e => {

@@ -627,7 +627,20 @@
       </details>
       <details class="card fold">
         <summary><h2>Insurance</h2></summary>
-        ${E.insurance ? `<ul class="remarks">${E.insurance.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : '<p class="muted">Travel insurance details will be added when the document is uploaded.</p>'}
+        ${E.insurance ? (I => `
+          <a class="ins-call" href="tel:${esc(I.phone.replace(/\s/g, ""))}">${ICON.phone}<span><strong>${esc(I.phone)}</strong><small>Assistance ${esc(I.phoneNote)}</small></span></a>
+          <div class="codes">${codeChip("Policy", I.policy)}</div>
+          <div class="kv"><span>Insurer</span><span>${esc(I.insurer)}</span></div>
+          <div class="kv"><span>Valid</span><span>${esc(I.valid)}</span></div>
+          <div class="kv"><span>Zone</span><span>${esc(I.zone)}</span></div>
+          <div class="section-title">Coverage per person</div>
+          ${I.coverage.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}
+          <div class="section-title">If something happens</div>
+          <ol class="steps">${I.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+          <p class="muted small-text">${esc(I.notCovered)}</p>
+          <div class="section-title">Links</div>
+          <ul class="links">${I.links.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>
+        `)(E.insurance) : '<p class="muted">Travel insurance details will be added when the document is uploaded.</p>'}
         ${docsBlock("insurance", "Insurance documents on this device")}
       </details>
       `;

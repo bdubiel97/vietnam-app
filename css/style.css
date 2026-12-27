@@ -343,6 +343,13 @@ a:focus:not(:focus-visible), summary:focus:not(:focus-visible) { outline: none; 
 .recipe-vals span { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; }
 .recipe-vals strong { color: var(--yellow); font-size: .92rem; font-weight: 600; }
 
+/* insurance */
+.ins-call { display: flex; align-items: center; gap: .7rem; background: var(--red); color: #FBEFD0; border-radius: 12px; padding: .75rem .9rem; margin-bottom: .6rem; }
+.ins-call .ic { width: 22px; height: 22px; }
+.ins-call span { display: flex; flex-direction: column; }
+.ins-call strong { font-size: 1.15rem; letter-spacing: .01em; }
+.ins-call small { font-size: .8rem; opacity: .85; }
+
 /* emergency */
 .numbers { list-style: none; padding: 0; margin: 0; }
 .numbers li { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .55rem 0; border-bottom: .5px solid var(--line); }
