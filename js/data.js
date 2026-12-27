@@ -21,7 +21,51 @@ window.TRIP = {
         { title: "Indie Traveller: a local's guide to Ho Chi Minh City", url: "https://www.indietraveller.co/ho-chi-minh-city-travel-guide/" },
         { title: "Dave's Travel Pages: best things to do in Saigon", url: "https://www.davestravelpages.com/best-things-to-do-in-saigon-ho-chi-minh-city/" }
       ],
-      spots: []
+      spots: [
+        {"id": "g-0x31752f00057b46a9-0x9c878fe23b97c846", "name": "Tiệm Đĩa Dakao (Dakao Records)", "tag": "Vinyl shop", "desc": "Record store!!! Wejscie przez sklep xd", "url": "https://www.google.com/maps/place/Ti%E1%BB%87m+%C4%90%C4%A9a+Dakao+(Dakao+Records)/data=!4m2!3m1!1s0x31752f00057b46a9:0x9c878fe23b97c846"},
+        {"id": "g-0x31752918b1667c33-0x5d5227f6f4c6be22", "name": "Vina Groove", "tag": "Vinyl shop", "desc": "Sklep z vinylami", "url": "https://www.google.com/maps/place/Vina+Groove/data=!4m2!3m1!1s0x31752918b1667c33:0x5d5227f6f4c6be22"},
+        {"id": "g-0x3175292837e2d8d1-0xee340d177a862c5d", "name": "Hãng Đĩa Thời Đại (Times Records)", "tag": "Vinyl shop", "desc": "Vinyl Shop!!!", "url": "https://www.google.com/maps/place/H%C3%A3ng+%C4%90%C4%A9a+Th%E1%BB%9Di+%C4%90%E1%BA%A1i+(Times+Records)/data=!4m2!3m1!1s0x3175292837e2d8d1:0xee340d177a862c5d"},
+        {"id": "g-0x31752967462cb677-0x29cf7c6ac74b6d4e", "name": "Fiction cafe & bar", "tag": "Bar", "desc": "Bywaja vinyl party", "url": "https://www.google.com/maps/place/Fiction+cafe+%26+bar/data=!4m2!3m1!1s0x31752967462cb677:0x29cf7c6ac74b6d4e"},
+        {"id": "g-0x317528ad69e45555-0x7cccb66cffe33bbc", "name": "LEGATO", "tag": "Bar", "desc": "Jazz bar", "url": "https://www.google.com/maps/place/LEGATO/data=!4m2!3m1!1s0x317528ad69e45555:0x7cccb66cffe33bbc"},
+        {"id": "g-0x317527e36d440c7b-0xc7d0e2062a24b3eb", "name": "Bardo Cocktails & Arts", "tag": "Bar", "desc": "Open mics & drag shows xd", "url": "https://www.google.com/maps/place/Bardo+Cocktails+%26+Arts/data=!4m2!3m1!1s0x317527e36d440c7b:0xc7d0e2062a24b3eb"},
+        {"id": "g-0x317529e1141b398b-0x78b8c5a39c9c52a0", "name": "Luu Bar", "tag": "Bar", "desc": "„Residents bar” raczejjj pass ale chuj wi", "url": "https://www.google.com/maps/place/Luu+Bar/data=!4m2!3m1!1s0x317529e1141b398b:0x78b8c5a39c9c52a0"},
+        {"id": "g-0x317529003fea1e7b-0x1498786ed8ff29ec", "name": "Bông Kia Sên Craft Beer n Cocktails Bar", "tag": "Bar", "desc": "Street party spocik", "url": "https://www.google.com/maps/place/B%C3%B4ng+Kia+S%C3%AAn+Craft+Beer+n+Cocktails+Bar/data=!4m2!3m1!1s0x317529003fea1e7b:0x1498786ed8ff29ec"},
+        {"id": "g-0x317529f1862bde5f-0x798b60eff8de4a8b", "name": "La Scène - French Bistro x Listening Bar", "tag": "Bar", "desc": "Wyglada na cool spocik; vinyl bar", "url": "https://www.google.com/maps/place/La+Sc%C3%A8ne+-+French+Bistro+x+Listening+Bar/data=!4m2!3m1!1s0x317529f1862bde5f:0x798b60eff8de4a8b"},
+        {"id": "g-0x3175275e67ab811b-0x9458f11ee37dc2be", "name": "Twist Cafe & Bar", "tag": "Bar", "desc": "Music bar, był reggea dj na insta xd", "url": "https://www.google.com/maps/place/Twist+Cafe+%26+Bar/data=!4m2!3m1!1s0x3175275e67ab811b:0x9458f11ee37dc2be"},
+        {"id": "g-0x3175293c8ab88a3f-0x6ba5e723eb6e42f0", "name": "Alto Saigon", "tag": "Bar", "desc": "Date spot", "url": "https://www.google.com/maps/place/Alto+Saigon/data=!4m2!3m1!1s0x3175293c8ab88a3f:0x6ba5e723eb6e42f0"},
+        {"id": "g-0x31752fecb18445b9-0xd346d88db1790d75", "name": "Memento Saigon", "tag": "Bar", "desc": "Cocktail bar", "url": "https://www.google.com/maps/place/Memento+Saigon/data=!4m2!3m1!1s0x31752fecb18445b9:0xd346d88db1790d75"},
+        {"id": "g-0x31752fa6e03742a7-0xc23f84d21a550513", "name": "Bloom - Cocktail & Whisky Bar", "tag": "Bar", "desc": "Live jazz spocik", "url": "https://www.google.com/maps/place/Bloom+-+Cocktail+%26+Whisky+Bar/data=!4m2!3m1!1s0x31752fa6e03742a7:0xc23f84d21a550513"},
+        {"id": "g-0x3175275dcc302f3b-0xea7193e2eb8ca128", "name": "Le Café des Stagiaires | Rooftop & Bistro", "tag": "Bar", "desc": "Nice rooftop", "url": "https://www.google.com/maps/place/Le+Caf%C3%A9+des+Stagiaires+%7C+Rooftop+%26+Bistro/data=!4m2!3m1!1s0x3175275dcc302f3b:0xea7193e2eb8ca128"},
+        {"id": "g-0x31752f2dccf39e63-0xea73b41990a16332", "name": "Bar Commune Saigon", "tag": "Bar", "desc": "Bar z muza", "url": "https://www.google.com/maps/place/Bar+Commune+Saigon/data=!4m2!3m1!1s0x31752f2dccf39e63:0xea73b41990a16332"},
+        {"id": "g-0x31752fe215814897-0x80f4662da36bef4c", "name": "CỘI", "tag": "Bar", "desc": "Jazz bar!!!", "url": "https://www.google.com/maps/place/C%E1%BB%98I/data=!4m2!3m1!1s0x31752fe215814897:0x80f4662da36bef4c"},
+        {"id": "g-0x31752f0c5ad6f831-0xedee27b76048e153", "name": "Piu Piu", "tag": "Party", "desc": "Club, bit white xd bigger party vibbes", "url": "https://www.google.com/maps/place/Piu+Piu/data=!4m2!3m1!1s0x31752f0c5ad6f831:0xedee27b76048e153"},
+        {"id": "g-0x31752f42735394ff-0x64b84070e70ebbdb", "name": "The Observatory", "tag": "Party", "desc": "Dobry club, chyba zamkniety", "url": "https://www.google.com/maps/place/The+Observatory/data=!4m2!3m1!1s0x31752f42735394ff:0x64b84070e70ebbdb"},
+        {"id": "g-0x31752fb850901783-0xa19fad0470b3fb9f", "name": "Bánh mì chảo A Bếp", "tag": "Food", "desc": "Breakfast", "url": "https://www.google.com/maps/place/B%C3%A1nh+m%C3%AC+ch%E1%BA%A3o+A+B%E1%BA%BFp/data=!4m2!3m1!1s0x31752fb850901783:0xa19fad0470b3fb9f"},
+        {"id": "g-0x31752ee3b401f355-0x21b147241b0357fc", "name": "Bò Kho Gánh Sài Gòn", "tag": "Food", "desc": "Foood", "url": "https://www.google.com/maps/place/B%C3%B2+Kho+G%C3%A1nh+S%C3%A0i+G%C3%B2n/data=!4m2!3m1!1s0x31752ee3b401f355:0x21b147241b0357fc"},
+        {"id": "g-0x31752f38a8a0e4b7-0x2671b8e7981aaa89", "name": "Bún Thịt Nướng Chả Giò - Nguyễn Trung Trực", "tag": "Food", "desc": "Best place for bun thit nuong", "url": "https://www.google.com/maps/place/B%C3%BAn+Th%E1%BB%8Bt+N%C6%B0%E1%BB%9Bng+Ch%E1%BA%A3+Gi%C3%B2+-+Nguy%E1%BB%85n+Trung+Tr%E1%BB%B1c/data=!4m2!3m1!1s0x31752f38a8a0e4b7:0x2671b8e7981aaa89"},
+        {"id": "g-0x31752f2fe1e4d153-0xc4fbd822c1f83078", "name": "Bò Né Bà Nũi", "tag": "Food", "desc": "Food spocik (bb 2)", "url": "https://www.google.com/maps/place/B%C3%B2+N%C3%A9+B%C3%A0+N%C5%A9i/data=!4m2!3m1!1s0x31752f2fe1e4d153:0xc4fbd822c1f83078"},
+        {"id": "g-0x3175290049a6fb1b-0xdf1e7d9d13bce770", "name": "Yukikitchen", "tag": "Food", "desc": "Vege restaurant", "url": "https://www.google.com/maps/place/Yukikitchen/data=!4m2!3m1!1s0x3175290049a6fb1b:0xdf1e7d9d13bce770"},
+        {"id": "g-0x317529652e510029-0x933a725a3c848cf5", "name": "Tân Hải Vân - Nhà hàng Quảng Đông", "tag": "Food", "desc": "Late night szamka", "url": "https://www.google.com/maps/place/T%C3%A2n+H%E1%BA%A3i+V%C3%A2n+-+Nh%C3%A0+h%C3%A0ng+Qu%E1%BA%A3ng+%C4%90%C3%B4ng/data=!4m2!3m1!1s0x317529652e510029:0x933a725a3c848cf5"},
+        {"id": "g-0x3175275d94d28149-0x4e682648cd9397d9", "name": "Bluish Cafe", "tag": "Coffee", "desc": "Cafe & Record store", "url": "https://www.google.com/maps/place/Bluish+Cafe/data=!4m2!3m1!1s0x3175275d94d28149:0x4e682648cd9397d9"},
+        {"id": "g-0x3175271cdf6b4e7d-0x418f0df06ad6505c", "name": "Tiệm cà phê Noọng Ơi", "tag": "Coffee", "desc": "Fancy restaurant", "url": "https://www.google.com/maps/place/Ti%E1%BB%87m+c%C3%A0+ph%C3%AA+No%E1%BB%8Dng+%C6%A0i/data=!4m2!3m1!1s0x3175271cdf6b4e7d:0x418f0df06ad6505c"},
+        {"id": "g-0x3175290011a5089f-0xaf20a62075b4c395", "name": "INDUSLISM", "tag": "Coffee", "desc": "Vinyl cafe", "url": "https://www.google.com/maps/place/INDUSLISM/data=!4m2!3m1!1s0x3175290011a5089f:0xaf20a62075b4c395"},
+        {"id": "g-0x317527000ec08a25-0x70fef8731f2a478d", "name": "Vườn Thiên Giới", "tag": "Coffee", "desc": "Coffee spot", "url": "https://www.google.com/maps/place/V%C6%B0%E1%BB%9Dn+Thi%C3%AAn+Gi%E1%BB%9Bi/data=!4m2!3m1!1s0x317527000ec08a25:0x70fef8731f2a478d"},
+        {"id": "g-0x3175292b648da76d-0xdb17465b6e45a711", "name": "Oasis Cafe", "tag": "Coffee", "desc": "Coffee spot", "url": "https://www.google.com/maps/place/Oasis+Cafe/data=!4m2!3m1!1s0x3175292b648da76d:0xdb17465b6e45a711"},
+        {"id": "g-0x31752e910e489d8d-0x60132c636359e234", "name": "Cafe Mien Thao Moc", "tag": "Coffee", "desc": "Coffee spot", "url": "https://www.google.com/maps/place/Cafe+Mien+Thao+Moc/data=!4m2!3m1!1s0x31752e910e489d8d:0x60132c636359e234"},
+        {"id": "g-0x31752f00647eb34f-0xbec31a301538153f", "name": "giang cafe", "tag": "Coffee", "desc": "Cool coffee with vinyls?", "url": "https://www.google.com/maps/place/giang+cafe/data=!4m2!3m1!1s0x31752f00647eb34f:0xbec31a301538153f"},
+        {"id": "g-0x31752f7f664050ef-0x336bd4d75272f233", "name": "AN MIÊN SPA - GỘI ĐẦU THẢO DƯỢC & MASSAGE QUẬN 3", "tag": "Wellness", "desc": "Wellness spocik", "url": "https://www.google.com/maps/place/AN+MI%C3%8AN+SPA+-+G%E1%BB%98I+%C4%90%E1%BA%A6U+TH%E1%BA%A2O+D%C6%AF%E1%BB%A2C+%26+MASSAGE+QU%E1%BA%ACN+3/data=!4m2!3m1!1s0x31752f7f664050ef:0x336bd4d75272f233"},
+        {"id": "g-0x317529b3b7e67a1b-0x61052d3123aa0b1", "name": "Dii Sauna & Icebath", "tag": "Wellness", "desc": "Sauna, ice bath", "url": "https://www.google.com/maps/place/Dii+Sauna+%26+Icebath/data=!4m2!3m1!1s0x317529b3b7e67a1b:0x61052d3123aa0b1"},
+        {"id": "g-0x3174df309b9368fd-0x6ab1c4639aee74d0", "name": "Thuy Chau Ecotourism", "tag": "Nature Spot", "desc": "Jaki park wodny miejski xdd", "url": "https://www.google.com/maps/place/Thuy+Chau+Ecotourism/data=!4m2!3m1!1s0x3174df309b9368fd:0x6ab1c4639aee74d0"},
+        {"id": "g-0x31752f30a23708cf-0x7cd94adf2b1474aa", "name": "War Remnants Museum", "tag": "Misc", "desc": "War museum", "url": "https://www.google.com/maps/place/War+Remnants+Museum/data=!4m2!3m1!1s0x31752f30a23708cf:0x7cd94adf2b1474aa"},
+        {"id": "g-0x317526175e14e081-0xb8905745d3ee32e4", "name": "Thảo Điền", "tag": "Misc", "desc": "Foood", "url": "https://www.google.com/maps/place/Th%E1%BA%A3o+%C4%90i%E1%BB%81n/data=!4m2!3m1!1s0x317526175e14e081:0xb8905745d3ee32e4"},
+        {"id": "g-0x31752f0030e25e73-0x21c7930ef6cd245e", "name": "OHQUAO Souvenir Dept.", "tag": "Misc", "desc": "Niby spoko suwenirki ale jakies takie fake", "url": "https://www.google.com/maps/place/OHQUAO+Souvenir+Dept./data=!4m2!3m1!1s0x31752f0030e25e73:0x21c7930ef6cd245e"},
+        {"id": "g-0x31752f3e0c962809-0x27a40d90252e5ff3", "name": "159 Phạm Ngũ Lão", "tag": "Misc", "desc": "Soviet posters", "url": "https://www.google.com/maps/place/159+Ph%E1%BA%A1m+Ng%C5%A9+L%C3%A3o/data=!4m2!3m1!1s0x31752f3e0c962809:0x27a40d90252e5ff3"},
+        {"id": "g-0x3175270d5b888f25-0x9a7773c95b9b086", "name": "Dragon 2hand - vintage clothing", "tag": "Misc", "desc": "Yet another vintage", "url": "https://www.google.com/maps/place/Dragon+2hand+-+vintage+clothing/data=!4m2!3m1!1s0x3175270d5b888f25:0x9a7773c95b9b086"},
+        {"id": "g-0x317529dfd629faf9-0xeede3d1081cde5e8", "name": "Tân Định Vintage", "tag": "Misc", "desc": "Kolejny vintage", "url": "https://www.google.com/maps/place/T%C3%A2n+%C4%90%E1%BB%8Bnh+Vintage/data=!4m2!3m1!1s0x317529dfd629faf9:0xeede3d1081cde5e8"},
+        {"id": "g-0x31752f47e034caa3-0xed52e7103d821b4e", "name": "26 Lý Tự Trọng", "tag": "Misc", "desc": "Obiecujacy trift", "url": "https://www.google.com/maps/place/26+L%C3%BD+T%E1%BB%B1+Tr%E1%BB%8Dng/data=!4m2!3m1!1s0x31752f47e034caa3:0xed52e7103d821b4e"},
+        {"id": "g-0x31752fe8429f3ca9-0x8e1ba45f9238203b", "name": "Giongtage & Outfitage", "tag": "Misc", "desc": "Vintage shop", "url": "https://www.google.com/maps/place/Giongtage+%26+Outfitage/data=!4m2!3m1!1s0x31752fe8429f3ca9:0x8e1ba45f9238203b"},
+        {"id": "g-0x31752f3f3129e64d-0x8d6b2d79522c7f30", "name": "Ben Thanh Market", "tag": "Misc", "desc": "Market", "url": "https://www.google.com/maps/place/Ben+Thanh+Market/data=!4m2!3m1!1s0x31752f3f3129e64d:0x8d6b2d79522c7f30"}
+      ]
     },
     {
       id: "tadung", name: "Ta Dung National Park", short: "Ta Dung",
@@ -30,7 +74,9 @@ window.TRIP = {
         { title: "Local Vietnam: Ta Dung Lake travel guide", url: "https://localvietnam.com/dak-nong/ta-dung-lake/" },
         { title: "Authentik Travel: Ta Dung Lake, a hidden gem", url: "https://authentiktravel.com/ta-dung-lake-central-highlands" }
       ],
-      spots: []
+      spots: [
+        {"id": "g-0x3173e79a146a76b9-0x953bc61b5fda799b", "name": "Ta Dung Lake", "tag": "Nature Spot", "desc": "Dope jeziorka", "url": "https://www.google.com/maps/place/Ta+Dung+Lake/data=!4m2!3m1!1s0x3173e79a146a76b9:0x953bc61b5fda799b"}
+      ]
     },
     {
       id: "bentre", name: "Ben Tre", short: "Ben Tre",
@@ -39,7 +85,9 @@ window.TRIP = {
         { title: "Local Vietnam: Ben Tre travel guide", url: "https://localvietnam.com/blog/ben-tre/" },
         { title: "Rusty Compass: Mekong - Ben Tre", url: "https://www.rustycompass.com/vietnam-travel-guide-233/mekong-ben-tre-37/need-to-know-20/getting-around-16" }
       ],
-      spots: []
+      spots: [
+
+      ]
     },
     {
       id: "cantho", name: "Can Tho (Mekong Delta)", short: "Can Tho",
@@ -48,7 +96,9 @@ window.TRIP = {
         { title: "Local Vietnam: Can Tho, best things to do", url: "https://localvietnam.com/blog/can-tho/" },
         { title: "Vietnam Tourism: Cai Rang and Phong Dien floating markets", url: "https://www.vietnamtourism.com/en/can-tho-and-the-floating-markets-a-complete-guide-to-cai-rang-and-phong-dien" }
       ],
-      spots: []
+      spots: [
+        {"id": "g-0x31a0891fc695c103-0xcde179b1a0c948ff", "name": "RAW Coffee", "tag": "Coffee", "desc": "Coffe can tho", "url": "https://www.google.com/maps/place/RAW+Coffee/data=!4m2!3m1!1s0x31a0891fc695c103:0xcde179b1a0c948ff"}
+      ]
     },
     {
       id: "condao", name: "Con Dao", short: "Con Dao",
@@ -57,7 +107,20 @@ window.TRIP = {
         { title: "Vietnam Coracle: Con Dao Islands travel guide", url: "https://vietnamcoracle.com/con-dao-islands" },
         { title: "Dave's Travel Pages: Con Dao, best island in Vietnam", url: "https://www.davestravelpages.com/con-dao-island-best-island-in-vietnam/" }
       ],
-      spots: []
+      spots: [
+        {"id": "g-0x3198a95fc27b2207-0x3bbff132625bc5a6", "name": "Tái Sinh Zone - Nơi ngắm hoàng hôn Côn Đảo, Sunset view.", "tag": "Nature Spot", "desc": "Con Dao spocik na szamke", "url": "https://www.google.com/maps/place/T%C3%A1i+Sinh+Zone+-+N%C6%A1i+ng%E1%BA%AFm+ho%C3%A0ng+h%C3%B4n+C%C3%B4n+%C4%90%E1%BA%A3o,+Sunset+view./data=!4m2!3m1!1s0x3198a95fc27b2207:0x3bbff132625bc5a6"}
+      ]
+    },
+    {
+      id: "misc", name: "Misc", short: "Misc", misc: true,
+      links: [],
+      spots: [
+        {"id": "g-0x3135ab4f2ccd6389-0x16fd95a5937008bb", "name": "Đĩa Than Vintage - Hanoi Vintage Vinyl Shop", "tag": "Vinyl shop", "desc": "Record store", "url": "https://www.google.com/maps/place/%C4%90%C4%A9a+Than+Vintage+-+Hanoi+Vintage+Vinyl+Shop/data=!4m2!3m1!1s0x3135ab4f2ccd6389:0x16fd95a5937008bb"},
+        {"id": "g-0x3135abec007cb277-0xe0816d9b9abcca2f", "name": "Binh Minh Jazz Club", "tag": "Bar", "desc": "Jazz bar", "url": "https://www.google.com/maps/place/Binh+Minh+Jazz+Club/data=!4m2!3m1!1s0x3135abec007cb277:0xe0816d9b9abcca2f"},
+        {"id": "g-0x31742c46b09c3973-0x148f3dc0208aa6e3", "name": "Tâm Châu Farm", "tag": "Nature Spot", "desc": "Looks like a cool spot", "url": "https://www.google.com/maps/place/T%C3%A2m+Ch%C3%A2u+Farm/data=!4m2!3m1!1s0x31742c46b09c3973:0x148f3dc0208aa6e3"},
+        {"id": "g-0x310a1fccc2bc43b9-0xf03dafe8c807a960", "name": "Tra Su Cajuput Forest", "tag": "Nature Spot", "desc": "Spoko nature spocik (swamp forrest przy granicy)", "url": "https://www.google.com/maps/place/Tra+Su+Cajuput+Forest/data=!4m2!3m1!1s0x310a1fccc2bc43b9:0xf03dafe8c807a960"},
+        {"id": "g-0x3176903fecaaa20b-0xd2398199255a60cc", "name": "Mui Ne", "tag": "Nature Spot", "desc": "Rndm spot z insta xd", "url": "https://www.google.com/maps/place/Mui+Ne/data=!4m2!3m1!1s0x3176903fecaaa20b:0xd2398199255a60cc"}
+      ]
     }
   ],
 

@@ -226,6 +226,16 @@ details.edit[open] > summary { margin-bottom: .3rem; }
 .spot { display: flex; gap: .7rem; padding: .7rem 0; border-bottom: .5px solid var(--line); background: var(--card); transition: transform .15s; }
 .spot-main { flex: 1; min-width: 0; }
 .spot-name { font-weight: 600; }
+.spot-top { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.tag { flex: none; font-size: .7rem; font-weight: 600; padding: .12rem .5rem; border-radius: 99px; white-space: nowrap; margin-top: .15rem;
+  background: rgba(255, 255, 255, .08); color: var(--muted); }
+.tag-vinyl-shop { background: rgba(155, 140, 230, .2); color: #CBC3F5; }
+.tag-bar { background: rgba(192, 32, 26, .28); color: #F6C2BC; }
+.tag-party { background: rgba(230, 90, 160, .22); color: #F3BCD8; }
+.tag-food { background: rgba(227, 174, 74, .2); color: #F1D7A2; }
+.tag-coffee { background: rgba(170, 120, 80, .28); color: #E6C9AE; }
+.tag-wellness { background: rgba(90, 190, 180, .2); color: #B4E6DF; }
+.tag-nature-spot { background: rgba(110, 180, 90, .22); color: #C3E6B4; }
 .spot-desc { font-size: .85rem; color: var(--muted); margin: .15rem 0 .35rem; }
 .spot-comment { margin-top: .35rem; font-size: .9rem; padding: .45rem .65rem; }
 .spot-tools { display: flex; gap: .4rem; margin-top: .45rem; align-items: center; }

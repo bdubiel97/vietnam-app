@@ -118,7 +118,7 @@
   }
   function nearestPlace(lat, lon) {
     let best = null, bestD = Infinity;
-    T.places.forEach(p => {
+    T.places.filter(p => p.lat != null).forEach(p => {
       const dx = (p.lat - lat) * 111, dy = (p.lon - lon) * 111 * Math.cos(lat * Math.PI / 180);
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist < bestD) { bestD = dist; best = p; }
@@ -350,7 +350,7 @@
   }
   function spotHtml(s, placeId) {
     const place = placeById(placeId);
-    const href = s.url || mapsQ(s.name + (place ? ", " + place.maps : ""));
+    const href = s.url || mapsQ(s.name + (place && place.maps ? ", " + place.maps : ""));
     const visited = S.get("spots.state." + s.id + ".visited", false);
     const comment = S.get("spots.state." + s.id + ".comment", "");
     const moveOpts = [...T.places.map(p => [p.id, p.short]), ["unassigned", "Unassigned"]]
@@ -358,7 +358,7 @@
     return `<li class="spot ${visited ? "visited" : ""}" data-spot="${esc(s.id)}" data-place="${esc(placeId)}">
       <input type="checkbox" data-visit="${esc(s.id)}" ${visited ? "checked" : ""} aria-label="Visited">
       <div class="spot-main">
-        <a href="${esc(href)}" target="_blank" rel="noopener" class="spot-name">${esc(s.name)}</a>
+        <div class="spot-top"><a href="${esc(href)}" target="_blank" rel="noopener" class="spot-name">${esc(s.name)}</a>${s.tag ? `<span class="tag tag-${esc(s.tag.toLowerCase().replace(/\s+/g, "-"))}">${esc(s.tag)}</span>` : ""}</div>
         ${s.desc ? `<div class="spot-desc">${esc(s.desc)}</div>` : ""}
         <input type="text" class="spot-comment" data-comment="${esc(s.id)}" value="${esc(comment)}" placeholder="My comment">
         <div class="spot-tools">
@@ -407,11 +407,11 @@
     const transport = T.bookings.filter(b => (b.type === "flight" || b.type === "bus") && b.placeId === p.id);
     return `<details class="card place" id="place-${p.id}" data-place-card="${p.id}" ${open ? "open" : ""}>
       <summary><h2>${esc(p.name)}</h2>
-        <a class="maps-btn" href="${mapsQ(p.maps)}" target="_blank" rel="noopener" title="Open in Google Maps">${ICON.pin}</a></summary>
+        ${p.misc ? "" : `<a class="maps-btn" href="${mapsQ(p.maps)}" target="_blank" rel="noopener" title="Open in Google Maps">${ICON.pin}</a>`}</summary>
       <div class="place-body">
-        <div class="place-weather" hidden></div>
+        ${p.misc ? '<p class="muted small-text">Spots outside the places on the route.</p>' : `<div class="place-weather" hidden></div>
         <div class="section-title">Stay</div>
-        ${stays.length ? stays.map(b => stayHtml(b, false)).join("") : '<p class="muted">No stay confirmed.</p>'}
+        ${stays.length ? stays.map(b => stayHtml(b, false)).join("") : '<p class="muted">No stay confirmed.</p>'}`}
         ${activities.length ? `<div class="section-title">Activities</div>${activities.map(b => `<div class="stay"><strong>${esc(b.title)}</strong><div class="codes">${(b.codes || []).map(c => codeChip(c.label, c.value)).join("")}</div></div>`).join("")}` : ""}
         ${transport.length ? `<div class="section-title">Transport</div>${transport.map(b => `<a class="booking-link" href="#bookings/${b.id}">${b.type === "bus" ? ICON.bus : ICON.plane}${esc(b.title)}</a>`).join("")}` : ""}
         <div data-spots-wrap="${p.id}">${spotsSection(p.id)}</div>
@@ -434,6 +434,7 @@
         if (!det.open || det.dataset.wloaded) return;
         det.dataset.wloaded = 1;
         const p = placeById(det.dataset.placeCard);
+        if (p.misc || p.lat == null) return;
         fillWeather(det.querySelector(".place-weather"), "Now in " + p.short, p.lat, p.lon);
       };
       det.addEventListener("toggle", load);
